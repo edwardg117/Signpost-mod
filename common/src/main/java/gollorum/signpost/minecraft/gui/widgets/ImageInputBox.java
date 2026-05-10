@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import gollorum.signpost.minecraft.gui.utils.*;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 
 public final class ImageInputBox extends InputBox implements Flippable {
 
@@ -54,9 +53,10 @@ public final class ImageInputBox extends InputBox implements Flippable {
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         RenderSystem.enableDepthTest();
-        graphics.blit(RenderType::guiTextured,
+        graphics.blit(
             texture.location,
             backgroundRect.point.x, backgroundRect.point.y,
+            backgroundRect.width, backgroundRect.height,
             0, 0,
             backgroundRect.width, backgroundRect.height,
             isFlipped ? -backgroundRect.width : backgroundRect.width, backgroundRect.height);

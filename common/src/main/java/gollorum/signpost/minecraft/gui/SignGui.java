@@ -623,13 +623,13 @@ public class SignGui extends ExtendedScreen {
         AtomicLong nextCycleAt = new AtomicLong(System.currentTimeMillis());
         cycleItem.set(() -> {
             if(isClosed) return;
-            var options = PostBlock.AllVariants.get(cycleItemIndex.get()).type.addSignIngredient.apply(Minecraft.getInstance().level.registryAccess()).items();
-            ir.setItemStack(new ItemStack(options.get(cycleItemIngredientIndex.get()).value()));
-            if(cycleItemIngredientIndex.get() >= options.size() - 1) {
+            var options = PostBlock.AllVariants.get(cycleItemIndex.get()).type.addSignIngredient.apply(Minecraft.getInstance().level.registryAccess()).getItems();
+            ir.setItemStack(options[cycleItemIngredientIndex.get()].copy());
+            if(cycleItemIngredientIndex.get() >= options.length - 1) {
                 cycleItemIndex.set((cycleItemIndex.get() + 1) % PostBlock.AllVariants.size());
                 cycleItemIngredientIndex.set(0);
             } else cycleItemIngredientIndex.incrementAndGet();
-            nextCycleAt.set(nextCycleAt.get() + (options.size() < 2 ? 1500 : (options.size() == 2 ? 1000 : 500)));
+            nextCycleAt.set(nextCycleAt.get() + (options.length < 2 ? 1500 : (options.length == 2 ? 1000 : 500)));
             IDelay.onClientUntil(
                 () -> System.currentTimeMillis() >= nextCycleAt.get(),
                 () -> cycleItem.get().run()

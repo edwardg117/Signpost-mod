@@ -31,6 +31,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -86,7 +87,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_acacia_log"),
             ResourceLocation.parse("acacia_log"),
             r -> Ingredient.of(Items.ACACIA_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.ACACIA_LOGS)),
+            r -> Ingredient.of(ItemTags.ACACIA_LOGS),
             r -> Ingredient.of(Items.ACACIA_SIGN)
         );
         public static final ModelType Birch = new ModelType("birch",
@@ -94,14 +95,14 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_birch_log"),
             ResourceLocation.parse("birch_log"),
             r -> Ingredient.of(Items.BIRCH_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.BIRCH_LOGS)),
+            r -> Ingredient.of(ItemTags.BIRCH_LOGS),
             r -> Ingredient.of(Items.BIRCH_SIGN)
         );
         public static final ModelType Iron = new ModelType("iron",
             ResourceLocation.parse("iron_block"),
             ResourceLocation.fromNamespaceAndPath(Signpost.MOD_ID, "iron"),
             ResourceLocation.fromNamespaceAndPath(Signpost.MOD_ID, "iron_dark"),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.SIGNS)),
+            r -> Ingredient.of(ItemTags.SIGNS),
             r -> Ingredient.of(Items.IRON_INGOT),
             r -> Ingredient.of(Items.IRON_INGOT)
         );
@@ -110,7 +111,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_jungle_log"),
             ResourceLocation.parse("jungle_log"),
             r -> Ingredient.of(Items.JUNGLE_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.JUNGLE_LOGS)),
+            r -> Ingredient.of(ItemTags.JUNGLE_LOGS),
             r -> Ingredient.of(Items.JUNGLE_SIGN)
         );
         public static final ModelType Oak = new ModelType("oak",
@@ -118,7 +119,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_oak_log"),
             ResourceLocation.parse("oak_log"),
             r -> Ingredient.of(Items.OAK_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.OAK_LOGS)),
+            r -> Ingredient.of(ItemTags.OAK_LOGS),
             r -> Ingredient.of(Items.OAK_SIGN)
         );
         public static final ModelType DarkOak = new ModelType("darkoak",
@@ -126,7 +127,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_dark_oak_log"),
             ResourceLocation.parse("dark_oak_log"),
             r -> Ingredient.of(Items.DARK_OAK_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.DARK_OAK_LOGS)),
+            r -> Ingredient.of(ItemTags.DARK_OAK_LOGS),
             r -> Ingredient.of(Items.DARK_OAK_SIGN)
         );
         public static final ModelType Spruce = new ModelType("spruce",
@@ -134,7 +135,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_spruce_log"),
             ResourceLocation.parse("spruce_log"),
             r -> Ingredient.of(Items.SPRUCE_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.SPRUCE_LOGS)),
+            r -> Ingredient.of(ItemTags.SPRUCE_LOGS),
             r -> Ingredient.of(Items.SPRUCE_SIGN)
         );
         public static final ModelType Mangrove = new ModelType("mangrove",
@@ -142,7 +143,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_mangrove_log"),
             ResourceLocation.parse("mangrove_log"),
             r -> Ingredient.of(Items.MANGROVE_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.MANGROVE_LOGS)),
+            r -> Ingredient.of(ItemTags.MANGROVE_LOGS),
             r -> Ingredient.of(Items.MANGROVE_SIGN)
         );
         public static final ModelType Bamboo = new ModelType("bamboo",
@@ -150,7 +151,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_bamboo_block"),
             ResourceLocation.parse("bamboo_block"),
             r -> Ingredient.of(Items.BAMBOO_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.BAMBOO_BLOCKS)),
+            r -> Ingredient.of(ItemTags.BAMBOO_BLOCKS),
             r -> Ingredient.of(Items.BAMBOO_SIGN)
         );
         public static final ModelType Cherry = new ModelType("cherry",
@@ -158,14 +159,14 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_cherry_log"),
             ResourceLocation.parse("cherry_log"),
             r -> Ingredient.of(Items.CHERRY_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.CHERRY_LOGS)),
+            r -> Ingredient.of(ItemTags.CHERRY_LOGS),
             r -> Ingredient.of(Items.CHERRY_SIGN)
         );
         public static final ModelType Stone = new ModelType("stone",
             ResourceLocation.parse("stone"),
             ResourceLocation.parse("stone"),
             ResourceLocation.fromNamespaceAndPath(Signpost.MOD_ID, "stone_dark"),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.SIGNS)),
+            r -> Ingredient.of(ItemTags.SIGNS),
             r -> Ingredient.of(Items.STONE),
             r -> Ingredient.of(Items.STONE)
         );
@@ -173,7 +174,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("red_mushroom_block"),
             ResourceLocation.parse("mushroom_stem"),
             ResourceLocation.parse("red_mushroom_block"),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.SIGNS)),
+            r -> Ingredient.of(ItemTags.SIGNS),
             r -> Ingredient.of(Items.RED_MUSHROOM_BLOCK),
             r -> Ingredient.of(Items.RED_MUSHROOM)
         );
@@ -181,7 +182,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("brown_mushroom_block"),
             ResourceLocation.parse("mushroom_stem"),
             ResourceLocation.parse("brown_mushroom_block"),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.SIGNS)),
+            r -> Ingredient.of(ItemTags.SIGNS),
             r -> Ingredient.of(Items.BROWN_MUSHROOM_BLOCK),
             r -> Ingredient.of(Items.BROWN_MUSHROOM)
         );
@@ -190,7 +191,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_warped_stem"),
             ResourceLocation.parse("warped_stem"),
             r -> Ingredient.of(Items.WARPED_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.WARPED_STEMS)),
+            r -> Ingredient.of(ItemTags.WARPED_STEMS),
             r -> Ingredient.of(Items.WARPED_SIGN)
         );
         public static final ModelType Crimson = new ModelType("crimson",
@@ -198,7 +199,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("stripped_crimson_stem"),
             ResourceLocation.parse("crimson_stem"),
             r -> Ingredient.of(Items.CRIMSON_SIGN),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.CRIMSON_STEMS)),
+            r -> Ingredient.of(ItemTags.CRIMSON_STEMS),
             r -> Ingredient.of(Items.CRIMSON_SIGN)
         );
         private static final Ingredient sandstone =
@@ -207,7 +208,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
             ResourceLocation.parse("sandstone"),
             ResourceLocation.parse("stripped_jungle_log"),
             ResourceLocation.parse("sandstone_bottom"),
-            r -> Ingredient.of(r.lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.SIGNS)),
+            r -> Ingredient.of(ItemTags.SIGNS),
             r -> sandstone,
             r -> sandstone
         );
@@ -320,8 +321,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
 
         public Variant(Properties properties, ModelType type, String registryName, RequiredTool tool) {
             this.registryName = REGISTRY_NAME + "_" + registryName;
-            this.properties = properties
-                .setId(ResourceKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Signpost.MOD_ID, registryName)));
+            this.properties = properties;
             this.type = type;
             this.tool = tool;
         }
@@ -470,8 +470,12 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack item, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        return use(level, blockPos, player, hand);
+    protected ItemInteractionResult useItemOn(ItemStack item, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        return switch (use(level, blockPos, player, hand)) {
+            case SUCCESS, SUCCESS_NO_ITEM_USED, CONSUME, CONSUME_PARTIAL -> ItemInteractionResult.sidedSuccess(level.isClientSide());
+            case FAIL -> ItemInteractionResult.FAIL;
+            case PASS -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        };
     }
 
     public InteractionResult use(Level world, BlockPos pos, Player player, InteractionHand hand) {
@@ -507,7 +511,7 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state) {
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return !state.getValue(WATERLOGGED);
     }
 

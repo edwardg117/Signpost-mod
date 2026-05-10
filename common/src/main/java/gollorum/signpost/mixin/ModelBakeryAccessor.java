@@ -11,6 +11,6 @@ import java.util.Map;
 @Mixin(ModelBakery.class)
 public interface ModelBakeryAccessor {
 
-    @Accessor
+    @Accessor("unbakedCache")
     Map<ResourceLocation, UnbakedModel> getUnbakedModels();
 }

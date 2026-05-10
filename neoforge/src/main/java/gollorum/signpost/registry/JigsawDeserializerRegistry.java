@@ -24,7 +24,7 @@ public class JigsawDeserializerRegistry {
     public static void register(IEventBus bus){
         REGISTER.register(bus);
 
-        JigsawDeserializers.signpost = POST;
-        JigsawDeserializers.waystone = WAYSTONE;
+        JigsawDeserializers.signpost = POST.get();
+        JigsawDeserializers.waystone = WAYSTONE.get();
     }
 }

@@ -45,7 +45,7 @@ public record FluidTint(Fluid fluid) implements Tint {
 
         @Override
         public FluidTint decode(CompoundTag compound, HolderLookup.Provider provider) {
-            return new FluidTint(getFluidRegistry().get(ResourceLocationSerializer.COMPOUND.decode(compound, provider)).get().value());
+            return new FluidTint(getFluidRegistry().get(ResourceLocationSerializer.COMPOUND.decode(compound, provider)));
         }
     };
 
@@ -58,7 +58,7 @@ public record FluidTint(Fluid fluid) implements Tint {
 
         @Override
         public FluidTint decode(RegistryFriendlyByteBuf buffer) {
-            return new FluidTint(getFluidRegistry().get(ResourceLocationSerializer.BUFFER.decode(buffer)).get().value());
+            return new FluidTint(getFluidRegistry().get(ResourceLocationSerializer.BUFFER.decode(buffer)));
         }
 
         @Override

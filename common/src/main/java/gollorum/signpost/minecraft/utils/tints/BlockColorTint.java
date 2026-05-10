@@ -32,7 +32,7 @@ public record BlockColorTint(Block block, int tintIndex) implements Tint {
     }
 
     private static Block getBlock(ResourceLocation key) {
-        return getBlockRegistry().get(key).get().value();
+        return getBlockRegistry().get(key);
     }
 
     private static ResourceLocation getKey(Block block) {

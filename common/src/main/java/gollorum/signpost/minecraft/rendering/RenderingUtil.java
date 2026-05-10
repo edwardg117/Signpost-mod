@@ -123,28 +123,27 @@ public class RenderingUtil {
     }
 
     public static void drawString(GuiGraphics graphics, Font fontRenderer, String text, Point point, Rect.XAlignment xAlignment, Rect.YAlignment yAlignment, int color, int maxWidth, boolean dropShadow){
-        graphics.drawSpecial(buffer -> {
-            int textWidth = fontRenderer.width(text);
-            float scale = Math.min(1f, maxWidth / (float) textWidth);
-            Matrix4f matrix = new Matrix4f().translation(
-                Rect.xCoordinateFor(point.x, maxWidth, xAlignment) + maxWidth * 0.5f,
-                Rect.yCoordinateFor(point.y, fontRenderer.lineHeight, yAlignment) + fontRenderer.lineHeight * 0.5f,
-                100
-            );
-            if(scale < 1) matrix.scale(scale, scale, scale);
-            fontRenderer.drawInBatch(
-                text,
-                (maxWidth - Math.min(maxWidth, textWidth)) * 0.5f,
-                -fontRenderer.lineHeight * 0.5f,
-                color,
-                dropShadow,
-                matrix,
-                buffer,
-                Font.DisplayMode.NORMAL,
-                0,
-                0xf000f0
-            );
-        });
+        var buffer = graphics.bufferSource();
+        int textWidth = fontRenderer.width(text);
+        float scale = Math.min(1f, maxWidth / (float) textWidth);
+        Matrix4f matrix = new Matrix4f().translation(
+            Rect.xCoordinateFor(point.x, maxWidth, xAlignment) + maxWidth * 0.5f,
+            Rect.yCoordinateFor(point.y, fontRenderer.lineHeight, yAlignment) + fontRenderer.lineHeight * 0.5f,
+            100
+        );
+        if(scale < 1) matrix.scale(scale, scale, scale);
+        fontRenderer.drawInBatch(
+            text,
+            (maxWidth - Math.min(maxWidth, textWidth)) * 0.5f,
+            -fontRenderer.lineHeight * 0.5f,
+            color,
+            dropShadow,
+            matrix,
+            buffer,
+            Font.DisplayMode.NORMAL,
+            0,
+            0xf000f0
+        );
     }
 
     public static void renderGui(BakedModel model, PoseStack matrixStack, int[] tints, Point center, Angle yaw, Angle pitch, boolean isFlipped, float scale, Vector3 offset, RenderType renderType, Consumer<PoseStack> alsoDo) {
@@ -216,7 +215,7 @@ public class RenderingUtil {
         int combinedOverlay
     ) {
         boolean useAmbientOcclusion = Minecraft.useAmbientOcclusion() && state.getLightEmission() == 0 && model.useAmbientOcclusion();
-        var vec3 = state.getOffset(pos);
+        var vec3 = state.getOffset(level, pos);
         blockToView.translate(vec3.x, vec3.y, vec3.z);
         try {
             return tesselate(level, model, state, tints, pos, blockToView, localToBlock, vertexConsumer, checkSides, random, combinedLight, combinedOverlay, useAmbientOcclusion);
@@ -260,7 +259,7 @@ public class RenderingUtil {
             List<BakedQuad> list = model.getQuads(state, direction, random);
             if (!list.isEmpty()) {
                 mutablePos.setWithOffset(pos, direction);
-                if (!checkSides || Block.shouldRenderFace(state, level.getBlockState(pos), direction)) {
+                if (!checkSides || Block.shouldRenderFace(state, level, pos, direction, mutablePos)) {
                     if(useAmbientOcclusion)
                         renderModelFaceAO(level, state, tints, pos, blockToView, vertexConsumer, list, aoValues, bitset, combinedOverlay, localToBlock, localToBlockNormal);
                     else
@@ -452,7 +451,7 @@ public class RenderingUtil {
                 vertices[offset] = (byte)((int)(posx.x() * 127.0F)) & 255 | ((byte)((int)(posx.y() * 127.0F)) & 255) << 8 | ((byte)((int)(posx.z() * 127.0F)) & 255) << 16 | normalIn & -16777216;
             }
         }
-        return new BakedQuad(vertices, original.getTintIndex(), dir, original.getSprite(), original.isShade(), original.getLightEmission());
+        return new BakedQuad(vertices, original.getTintIndex(), dir, original.getSprite(), original.isShade());
     }
 
     private static BakedQuad clampWithinUnitCube(BakedQuad quad){
@@ -468,7 +467,7 @@ public class RenderingUtil {
             newData[i * 8 + 1] = Float.floatToRawIntBits(y);
             newData[i * 8 + 2] = Float.floatToRawIntBits(z);
         }
-        return new BakedQuad(newData, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade(), quad.getLightEmission());
+        return new BakedQuad(newData, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade());
     }
 
 }

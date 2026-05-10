@@ -6,8 +6,7 @@ import gollorum.signpost.minecraft.config.IPermissionConfig;
 import gollorum.signpost.minecraft.config.ITeleportConfig;
 import gollorum.signpost.minecraft.config.IWorldGenConfig;
 import gollorum.signpost.utils.Tuple;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.fml.config.IConfigSpec;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -45,10 +44,10 @@ public class Config implements IConfig {
         ClientConfig = clientTuple._2;
     }
 
-    public void register() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ServerConfig);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CommonConfig);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig);
+    public void register(ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, ServerConfig);
+        container.registerConfig(ModConfig.Type.COMMON, CommonConfig);
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig);
     }
 
     public static class Server implements IServer {

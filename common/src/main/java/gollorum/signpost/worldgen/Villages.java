@@ -85,7 +85,7 @@ public class Villages {
 	public void initialize(RegistryAccess registryAccess) {
 		registerProcessorLists(registryAccess);
 
-		var optionalReg = registryAccess.lookup(Registries.TEMPLATE_POOL);
+		var optionalReg = registryAccess.registry(Registries.TEMPLATE_POOL);
 		if(optionalReg.isEmpty()) {
 			Signpost.LOGGER.error("Failed to initialize village generation: TemplatePool registry not found");
 			return;
@@ -139,7 +139,7 @@ public class Villages {
 		Registry<StructureTemplatePool> registry
 	) {
 		var key = ResourceKey.create(Registries.TEMPLATE_POOL, poolKey);
-		var pool = registry.getValue(key);
+		var pool = registry.get(key);
 		if(pool == null) {
 			Signpost.LOGGER.error("Tried to add elements to village pool " + poolKey + ", but it was not found in the registry.");
 			return;

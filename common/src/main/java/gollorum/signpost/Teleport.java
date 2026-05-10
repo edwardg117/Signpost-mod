@@ -30,8 +30,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -144,10 +144,10 @@ public class Teleport {
         var changesDimension = entity.level() != level;
 
         if(entity instanceof ServerPlayer)
-            entity.teleportTo(level, pos.x, pos.y, pos.z, Set.of(), yaw.degrees(), pitch.degrees(), true);
+            entity.teleportTo(level, pos.x, pos.y, pos.z, Set.<RelativeMovement>of(), yaw.degrees(), pitch.degrees());
         else if (changesDimension) {
             entity.unRide();
-            Entity newCopy = entity.getType().create(level, EntitySpawnReason.DIMENSION_TRAVEL);
+            Entity newCopy = entity.getType().create(level);
             if (newCopy == null) {
                 return entity;
             }
@@ -186,7 +186,7 @@ public class Teleport {
             if(level != mob.level())
                 mob = teleportWithChildren(mob, level, pos, yaw, pitch);
             else {
-                mob.teleportTo(level, pos.x, pos.y, pos.z, Set.of(), yaw.degrees(), pitch.degrees(), true);
+                mob.teleportTo(level, pos.x, pos.y, pos.z, Set.<RelativeMovement>of(), yaw.degrees(), pitch.degrees());
             }
             var mob2 = mob;
             IDelay.onServerForFrames(5, () -> mob2.setLeashedTo(player, true));

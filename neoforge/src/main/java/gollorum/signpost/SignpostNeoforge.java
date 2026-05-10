@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -34,7 +35,7 @@ public class SignpostNeoforge {
 
     private final Consumer<MinecraftServer> serverSetter;
 
-    public SignpostNeoforge(IEventBus modBus) {
+    public SignpostNeoforge(IEventBus modBus, ModContainer modContainer) {
         serverSetter = Signpost.init(Config.INSTANCE, Delay.INSTANCE);
 
         IEventBus forgeBus = NeoForge.EVENT_BUS;
@@ -57,7 +58,7 @@ public class SignpostNeoforge {
 
         forgeBus.register(Delay.INSTANCE);
 
-        Config.INSTANCE.register();
+        Config.INSTANCE.register(modContainer);
 
         LootProviderRegistry.register(modBus);
         LootItemConditionRegistry.register(modBus);

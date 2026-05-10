@@ -6,7 +6,6 @@ import gollorum.signpost.minecraft.gui.utils.Rect;
 import gollorum.signpost.minecraft.gui.utils.TextureResource;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.CommonComponents;
 
 public class SignpostImageButton extends Button {
@@ -47,11 +46,11 @@ public class SignpostImageButton extends Button {
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         RenderSystem.enableDepthTest();
-        graphics.blit(RenderType::guiTextured,
+        graphics.blit(
             background.location,
             this.getX(), this.getY(),
-            background.offset.width, background.offset.height + (this.isHoveredOrFocused() ? background.size.height : 0),
             this.width, this.height,
+            background.offset.width, background.offset.height + (this.isHoveredOrFocused() ? background.size.height : 0),
             background.size.width, background.size.height,
             background.fileSize.width, background.fileSize.height);
     }

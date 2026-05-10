@@ -6,9 +6,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import gollorum.signpost.minecraft.block.PostBlock;
 import gollorum.signpost.minecraft.block.tiles.PostTile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,10 +27,11 @@ public class PostBlockImpl extends PostBlock {
     @Override
     public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
         ItemStack ret = super.getCloneItemStack(state, target, level, pos, player);
-        level.getBlockEntity(pos, PostTile.getBlockEntityType()).ifPresent(tile -> {
-            if(!ret.hasTag()) ret.setTag(new CompoundTag());
-            ret.getTag().put("Parts", tile.writeParts(false));
-        });
+        level.getBlockEntity(pos, PostTile.getBlockEntityType()).ifPresent(tile ->
+            ret.update(DataComponents.CUSTOM_DATA, CustomData.EMPTY, customData -> customData.update(tag ->
+                tag.put("Parts", tile.writeParts(false, level.registryAccess()))
+            ))
+        );
         return ret;
     }
 

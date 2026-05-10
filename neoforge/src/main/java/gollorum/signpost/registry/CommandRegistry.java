@@ -9,12 +9,12 @@ import gollorum.signpost.minecraft.commands.ListWaystones;
 import gollorum.signpost.minecraft.commands.Teleport;
 import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-import static net.neoforged.fml.common.Mod.EventBusSubscriber.Bus.FORGE;
+import static net.neoforged.fml.common.EventBusSubscriber.Bus.GAME;
 
-@Mod.EventBusSubscriber(modid = Signpost.MOD_ID, bus = FORGE)
+@EventBusSubscriber(modid = Signpost.MOD_ID, bus = GAME)
 public class CommandRegistry {
 
 	@SubscribeEvent

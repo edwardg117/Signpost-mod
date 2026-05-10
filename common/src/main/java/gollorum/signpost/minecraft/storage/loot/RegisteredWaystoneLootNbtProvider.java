@@ -10,9 +10,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.providers.nbt.LootNbtProviderType;
 import net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider;
@@ -28,7 +28,7 @@ public final class RegisteredWaystoneLootNbtProvider implements NbtProvider {
     @Nullable
     @Override
     public Tag get(LootContext context) {
-        BlockEntity blockEntity = context.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+        BlockEntity blockEntity = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
         if(blockEntity instanceof WaystoneTile waystoneTile) {
             CompoundTag ret = new CompoundTag();
             Optional<WaystoneHandle.Vanilla> handle = waystoneTile.getHandle()
@@ -47,7 +47,7 @@ public final class RegisteredWaystoneLootNbtProvider implements NbtProvider {
     }
 
     @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
+    public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.BLOCK_ENTITY);
     }
 
