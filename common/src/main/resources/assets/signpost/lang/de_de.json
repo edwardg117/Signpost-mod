@@ -68,7 +68,5 @@
   "signpost.unlimited_waystones_other": "%s darf beliebig viele Wegsteine platzieren.",
   "signpost.unlimited_signposts_other": "%s darf beliebig viele Wegweiser platzieren.",
 
-  "itemGroup.signpost": "Wegweiser",
-
-  "signpost.no_teleport_waystones_mod": "Um zu diesem Wegstein zu reisen, musst du eine Warp Scroll (oder ähnlich) benutzen."
+  "itemGroup.signpost": "Wegweiser"
 }

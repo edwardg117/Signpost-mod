@@ -59,7 +59,5 @@
     "signpost.unlimited_waystones_other": "%s可以放置的传送石碑数量不受限制。",
     "signpost.unlimited_signposts_other": "%s可以放置的路标数量不受限制。",
   
-    "itemGroup.signpost": "路标",
-  
-    "signpost.no_teleport_waystones_mod": "你不能使用路标前往这个传送石碑，请用传送卷轴或类似物品。"
+    "itemGroup.signpost": "路标"
   }
