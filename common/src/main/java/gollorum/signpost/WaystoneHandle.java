@@ -1,7 +1,6 @@
 package gollorum.signpost;
 
 import com.mojang.serialization.Codec;
-import gollorum.signpost.compat.ExternalWaystoneLibrary;
 import gollorum.signpost.utils.serialization.BufferSerializable;
 import gollorum.signpost.utils.serialization.CompoundSerializable;
 import gollorum.signpost.utils.serialization.StringSerializer;
@@ -22,13 +21,13 @@ public interface WaystoneHandle {
     static Optional<WaystoneHandle> read(RegistryFriendlyByteBuf buffer) {
         String type = StringSerializer.Buffer.decode(buffer);
         if(type.equals(Vanilla.typeTag)) return Optional.of(Vanilla.BufferSerializer.decode(buffer));
-        else return ExternalWaystoneLibrary.getInstance().read(type, buffer);
+        else return Optional.empty();
     }
 
     static Optional<WaystoneHandle> read(CompoundTag compound, HolderLookup.Provider provider) {
         String type = compound.getString("type");
         if(type.equals(Vanilla.typeTag)) return Optional.of(Vanilla.CompoundSerializer.decode(compound, provider));
-        else return ExternalWaystoneLibrary.getInstance().read(type, compound);
+        else return Optional.empty();
     }
 
     public static class Vanilla implements WaystoneHandle {

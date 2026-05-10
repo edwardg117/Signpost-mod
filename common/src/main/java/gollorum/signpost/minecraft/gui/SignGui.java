@@ -18,7 +18,6 @@ import gollorum.signpost.minecraft.rendering.FlippableModel;
 import gollorum.signpost.minecraft.utils.LangKeys;
 import gollorum.signpost.mixin.ScreenAccessor;
 import gollorum.signpost.networking.PacketHandler;
-import gollorum.signpost.compat.ExternalWaystoneLibrary;
 import gollorum.signpost.utils.*;
 import gollorum.signpost.utils.math.Angle;
 import gollorum.signpost.utils.math.geometry.Vector3;
@@ -601,17 +600,7 @@ public class SignGui extends ExtendedScreen {
                             .map(e -> Tuple.of(e._1, e._1, e._2.block.blockPos))
                         : Optional.empty());
             }, Optional.of(PlayerHandle.from(minecraft().player)), true);
-            ExternalWaystoneLibrary.getInstance().requestKnownWaystones(n -> {
-                List<WaystoneEntry> entries = n.stream().map(w -> new WaystoneEntry(
-                    w.name() + " " + w.handle().modMark(),
-                    w.name(),
-                    w.handle(),
-                    w.loc().block.blockPos
-                )).collect(Collectors.toList());
-                waystoneDropdown.addEntries(entries.stream().filter(e -> oldWaystone.map(oldE -> !e.handle.equals(oldE.handle)).orElse(true))
-                    .collect(Collectors.toList()));
-                setupFromSign.accept(id -> entries.stream().filter(e -> e.handle.equals(id)).findFirst().map(e -> Tuple.of(e.entryName, e.displayName, e.pos)));
-            });
+
             WaystoneLibrary.getInstance().updateEventDispatcher.addListener(waystoneUpdateListener);
         }
 

@@ -1,8 +1,6 @@
 package gollorum.signpost;
 
 
-import gollorum.signpost.compat.Compat;
-import gollorum.signpost.compat.ExternalWaystoneLibrary;
 import gollorum.signpost.config.Config;
 import gollorum.signpost.minecraft.block.tiles.PostTile;
 import gollorum.signpost.minecraft.rendering.PostRenderer;
@@ -66,7 +64,6 @@ public class SignpostNeoforge {
 
         MiscRegistry.register(modBus);
 
-        Compat.register();
         JigsawDeserializerRegistry.register(modBus);
     }
 
@@ -74,7 +71,6 @@ public class SignpostNeoforge {
 
         @SubscribeEvent
         public void setup(final FMLCommonSetupEvent event) {
-            ExternalWaystoneLibrary.initialize();
             WaystoneLibrary.registerNetworkPackets();
 //            if(ModList.get().isLoaded(Compat.AntiqueAtlasId))
 //                AntiqueAtlasAdapter.registerNetworkPacket();

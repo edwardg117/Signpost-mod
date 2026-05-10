@@ -1,7 +1,6 @@
 package gollorum.signpost;
 
 import gollorum.signpost.blockpartdata.types.SignBlockPart;
-import gollorum.signpost.compat.ExternalWaystone;
 import gollorum.signpost.minecraft.block.tiles.PostTile;
 import gollorum.signpost.minecraft.config.IConfig;
 import gollorum.signpost.minecraft.gui.ConfirmTeleportGui;
@@ -53,7 +52,7 @@ public class Teleport {
         if(waystone instanceof WaystoneHandle.Vanilla) {
             WaystoneLocationData waystoneData = WaystoneLibrary.getInstance().getLocationData((WaystoneHandle.Vanilla) waystone);
             toWaystone(waystoneData, player);
-        } else Signpost.LOGGER.error("Tried to teleport to non-vanilla waystone " + ((ExternalWaystone.Handle)waystone).modMark());
+        } else Signpost.LOGGER.error("Tried to teleport to unsupported waystone type: " + waystone);
     }
 
     public static void toWaystone(WaystoneLocationData waystoneData, ServerPlayer player){

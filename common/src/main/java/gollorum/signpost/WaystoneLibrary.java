@@ -1,7 +1,6 @@
 package gollorum.signpost;
 
 import gollorum.signpost.blockpartdata.types.renderers.BlockPartWaystoneUpdateListener;
-import gollorum.signpost.compat.ExternalWaystoneLibrary;
 import gollorum.signpost.events.*;
 import gollorum.signpost.minecraft.block.WaystoneBlock;
 import gollorum.signpost.minecraft.block.tiles.PostTile;
@@ -115,7 +114,7 @@ public class WaystoneLibrary {
     public Optional<WaystoneDataBase> getData(WaystoneHandle handle) {
         return handle instanceof WaystoneHandle.Vanilla
             ? getData((WaystoneHandle.Vanilla) handle).map(d -> d)
-            : ExternalWaystoneLibrary.getInstance().getData(handle).map(d -> d);
+            : Optional.empty();
     }
 
     public Optional<WaystoneData> getData(WaystoneHandle.Vanilla waystoneId) {

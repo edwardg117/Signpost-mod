@@ -3,7 +3,6 @@ package gollorum.signpost.utils;
 import gollorum.signpost.PlayerHandle;
 import gollorum.signpost.WaystoneHandle;
 import gollorum.signpost.WaystoneLibrary;
-import gollorum.signpost.compat.ExternalWaystoneLibrary;
 import gollorum.signpost.minecraft.config.IConfig;
 import gollorum.signpost.minecraft.gui.utils.Colors;
 import gollorum.signpost.minecraft.utils.LangKeys;
@@ -36,6 +35,6 @@ public class WaystoneHandleUtils {
                     });
             return reason.get();
         }
-        return ExternalWaystoneLibrary.getInstance().cannotTeleportToBecause(player, dest);
+        return Optional.empty();
     }
 }
