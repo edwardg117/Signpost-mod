@@ -3,8 +3,8 @@
   "category": "misc",
   "group": "Signpost",
   "key": {
-    "b": "#minecraft:jungle_logs",
-    "s": "minecraft:jungle_sign"
+    "b": {"tag": "minecraft:jungle_logs"},
+    "s": {"item": "minecraft:jungle_sign"}
   },
   "pattern": [
     "s",

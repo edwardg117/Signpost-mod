@@ -3,8 +3,8 @@
   "category": "misc",
   "group": "Signpost",
   "key": {
-    "b": "minecraft:stone",
-    "s": "#minecraft:signs"
+    "b": {"item": "minecraft:stone"},
+    "s": {"tag": "minecraft:signs"}
   },
   "pattern": [
     "s",

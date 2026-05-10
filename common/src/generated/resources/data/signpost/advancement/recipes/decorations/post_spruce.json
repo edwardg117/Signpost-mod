@@ -26,24 +26,13 @@
         "recipe": "signpost:post_spruce"
       },
       "trigger": "minecraft:recipe_unlocked"
-    },
-    "has_waystone": {
-      "conditions": {
-        "items": [
-          {
-            "items": "signpost:waystone"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
     }
   },
   "requirements": [
     [
       "has_the_recipe",
       "has_sign",
-      "has_signpost",
-      "has_waystone"
+      "has_signpost"
     ]
   ],
   "rewards": {

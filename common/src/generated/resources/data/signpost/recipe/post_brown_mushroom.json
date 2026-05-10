@@ -3,8 +3,8 @@
   "category": "misc",
   "group": "Signpost",
   "key": {
-    "b": "minecraft:brown_mushroom_block",
-    "s": "#minecraft:signs"
+    "b": {"item": "minecraft:brown_mushroom_block"},
+    "s": {"tag": "minecraft:signs"}
   },
   "pattern": [
     "s",

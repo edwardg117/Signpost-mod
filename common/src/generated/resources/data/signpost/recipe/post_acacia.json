@@ -3,8 +3,8 @@
   "category": "misc",
   "group": "Signpost",
   "key": {
-    "b": "#minecraft:acacia_logs",
-    "s": "minecraft:acacia_sign"
+    "b": {"tag": "minecraft:acacia_logs"},
+    "s": {"item": "minecraft:acacia_sign"}
   },
   "pattern": [
     "s",

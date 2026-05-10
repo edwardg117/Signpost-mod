@@ -25,3 +25,7 @@ runs
 
 # local docs (specs, plans, notes — kept locally, not committed)
 docs/
+
+# third-party mod jars used as compileOnly deps for Via Romana integration
+# (license / redistribution concerns; users supply their own copies)
+neoforge/libs/*.jar

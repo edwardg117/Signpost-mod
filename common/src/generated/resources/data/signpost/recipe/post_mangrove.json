@@ -3,8 +3,8 @@
   "category": "misc",
   "group": "Signpost",
   "key": {
-    "b": "#minecraft:mangrove_logs",
-    "s": "minecraft:mangrove_sign"
+    "b": {"tag": "minecraft:mangrove_logs"},
+    "s": {"item": "minecraft:mangrove_sign"}
   },
   "pattern": [
     "s",

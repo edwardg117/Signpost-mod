@@ -3,8 +3,8 @@
   "category": "misc",
   "group": "Signpost",
   "key": {
-    "b": "#minecraft:cherry_logs",
-    "s": "minecraft:cherry_sign"
+    "b": {"tag": "minecraft:cherry_logs"},
+    "s": {"item": "minecraft:cherry_sign"}
   },
   "pattern": [
     "s",

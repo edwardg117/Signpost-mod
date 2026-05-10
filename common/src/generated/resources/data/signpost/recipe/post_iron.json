@@ -3,8 +3,8 @@
   "category": "misc",
   "group": "Signpost",
   "key": {
-    "b": "minecraft:iron_ingot",
-    "s": "#minecraft:signs"
+    "b": {"item": "minecraft:iron_ingot"},
+    "s": {"tag": "minecraft:signs"}
   },
   "pattern": [
     "s",

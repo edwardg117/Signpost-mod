@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -52,6 +53,14 @@ public class SignpostNeoforge {
         forgeBus.register(Delay.INSTANCE);
 
         Config.INSTANCE.register(modContainer);
+
+        // Via Romana integration: only instantiate ViaRomanaCompat when Via Romana is
+        // present, so its imports of net.rasanovum.viaromana.* don't trigger
+        // NoClassDefFoundError when the mod is absent.
+        if (ModList.get().isLoaded("via_romana")) {
+            Signpost.viaRomanaCompat = java.util.Optional.of(new gollorum.signpost.compat.ViaRomanaCompat());
+            Signpost.LOGGER.info("Via Romana detected - link integration enabled.");
+        }
     }
 
     private static class ModBusEvents {

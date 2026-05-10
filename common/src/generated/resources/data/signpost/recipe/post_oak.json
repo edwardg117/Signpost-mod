@@ -3,8 +3,8 @@
   "category": "misc",
   "group": "Signpost",
   "key": {
-    "b": "#minecraft:oak_logs",
-    "s": "minecraft:oak_sign"
+    "b": {"tag": "minecraft:oak_logs"},
+    "s": {"item": "minecraft:oak_sign"}
   },
   "pattern": [
     "s",

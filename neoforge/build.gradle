@@ -48,3 +48,15 @@ processResources {
     // Allow common + neoforge generated resources to overlap; first src dir wins.
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+// Via Romana integration: compileOnly references to Via Romana + Data Anchor jars.
+// These jars are not on a public maven; the build expects them at neoforge/libs/.
+// At runtime the modpack supplies them. If the libs are absent the build still succeeds
+// (compileOnly with files() silently skips missing files in some gradle versions; we
+// guard explicitly here).
+def vrJar  = file('libs/via_romana.jar')
+def daJar  = file('libs/data_anchor.jar')
+dependencies {
+    if (vrJar.exists()) compileOnly files(vrJar)
+    if (daJar.exists()) compileOnly files(daJar)
+}

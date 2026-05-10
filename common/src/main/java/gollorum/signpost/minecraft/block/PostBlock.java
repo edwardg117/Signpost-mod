@@ -466,6 +466,13 @@ public abstract class PostBlock extends BaseEntityBlock implements SimpleWaterlo
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        // Bare-hand right-click on a post: if the Via Romana integration is loaded,
+        // hand off to it (opens its link/edit screen on the client). Falls through to
+        // the post's normal sign-trace interaction if Via Romana didn't handle the click.
+        if (gollorum.signpost.Signpost.viaRomanaCompat.isPresent()
+            && gollorum.signpost.Signpost.viaRomanaCompat.get().tryOpenLinkScreen(player, level, pos)) {
+            return InteractionResult.SUCCESS;
+        }
         return use(level, pos, player, InteractionHand.MAIN_HAND);
     }
 

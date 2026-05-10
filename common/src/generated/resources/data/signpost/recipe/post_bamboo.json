@@ -3,8 +3,8 @@
   "category": "misc",
   "group": "Signpost",
   "key": {
-    "b": "#minecraft:bamboo_blocks",
-    "s": "minecraft:bamboo_sign"
+    "b": {"tag": "minecraft:bamboo_blocks"},
+    "s": {"item": "minecraft:bamboo_sign"}
   },
   "pattern": [
     "s",
