@@ -38,7 +38,12 @@ public class WorldGenConfig implements IWorldGenConfig {
     private final boolean isServer;
 
     private <T> Supplier<T> defaults(T defaultVal, Function<WorldGenConfig, ModConfigSpec.ConfigValue<T>> factory) {
-        return isServer ? () -> factory.apply(Config.INSTANCE.Common.worldGenDefaults).get() : () -> defaultVal;
+        // NeoForge 21.1's ModConfigSpec.Builder.define/defineInRange invokes the supplier eagerly
+        // during config-spec build. Reading Config.INSTANCE.Common here would NPE because we're
+        // inside Config.<init> and INSTANCE has not yet been assigned. The Common-vs-Server
+        // inheritance happens at read time in getFinalValue() instead. The 'factory' parameter is
+        // retained for callsite symmetry but unused for initial defaults.
+        return () -> defaultVal;
     }
 
     private <T> T getFinalValue(Function<WorldGenConfig, T> factory) {

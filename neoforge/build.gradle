@@ -23,7 +23,8 @@ neoForge {
             client()
         }
         data {
-            clientData()
+            data()
+            programArguments.addAll '--mod', mod_id, '--all', '--output', file('../common/src/generated/resources/').getAbsolutePath(), '--existing', file('../common/src/main/resources/').getAbsolutePath()
         }
         server {
             server()

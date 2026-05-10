@@ -16,7 +16,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -24,22 +26,39 @@ public class NeoForgePacketHandler extends PacketHandler {
 
     private PayloadRegistrar registrar;
     private final Map<Class<?>, Tuple<Event<?>, ResourceLocation>> events = new HashMap<>();
+    // PacketHandler.init() and the SignpostNeoforge onInitializeDo callback both run during
+    // mod-class construction, which is BEFORE NeoForge fires RegisterPayloadHandlersEvent.
+    // Buffer the actual playBidirectional calls until the registrar arrives.
+    private final List<Runnable> pendingRegistrations = new ArrayList<>();
 
     public static void initialize(IEventBus bus) {
         bus.register(NeoForgePacketHandler.class);
         instance = new NeoForgePacketHandler();
+        // Run init() now so PacketHandler's standard events get registered (buffered) and
+        // SignpostNeoforge's onInitializeDo listener fires (also buffered).
+        instance.init();
     }
 
     @SubscribeEvent
     public static void register(final RegisterPayloadHandlersEvent event) {
-        final PayloadRegistrar registrar = event.registrar(Signpost.MOD_ID);
-        ((NeoForgePacketHandler) instance).registrar = registrar;
-        instance.init();
+        final NeoForgePacketHandler self = (NeoForgePacketHandler) instance;
+        self.registrar = event.registrar(Signpost.MOD_ID);
+        // Flush all buffered registrations now that the registrar is available.
+        self.pendingRegistrations.forEach(Runnable::run);
+        self.pendingRegistrations.clear();
     }
 
     @Override
     public <T> void register(Event<T> event, ResourceLocation id){
         events.put(event.getMessageClass(), new Tuple<>(event, id));
+        if (registrar == null) {
+            pendingRegistrations.add(() -> doRegister(event, id));
+        } else {
+            doRegister(event, id);
+        }
+    }
+
+    private <T> void doRegister(Event<T> event, ResourceLocation id) {
         var type = new CustomPacketPayload.Type<Payload<T>>(id);
         registrar.playBidirectional(
             type,
