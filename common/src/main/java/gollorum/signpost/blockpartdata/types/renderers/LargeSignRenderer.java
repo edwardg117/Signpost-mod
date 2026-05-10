@@ -1,7 +1,6 @@
 package gollorum.signpost.blockpartdata.types.renderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import gollorum.signpost.WaystoneLibrary;
 import gollorum.signpost.blockpartdata.Overlay;
 import gollorum.signpost.blockpartdata.types.LargeSignBlockPart;
 import gollorum.signpost.minecraft.rendering.ModelRegistry;
@@ -12,8 +11,6 @@ import net.minecraft.client.resources.model.BakedModel;
 import org.joml.AxisAngle4d;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
-
-import java.util.Random;
 
 import static gollorum.signpost.minecraft.utils.CoordinatesUtil.FontToVoxelSize;
 import static gollorum.signpost.minecraft.utils.CoordinatesUtil.VoxelSize;
@@ -61,11 +58,6 @@ public class LargeSignRenderer extends SignRenderer<LargeSignBlockPart> {
 	private void render(LargeSignBlockPart sign, Font fontRenderer, String txt, PoseStack matrix, MultiBufferSource buffer, int combinedLights, boolean isLong) {
 		RenderingUtil.wrapInMatrixEntry(matrix, () -> {
 			var text = txt;
-			if(sign.isMarkedForGeneration()) {
-				var overrideName = WaystoneLibrary.getInstance().getAllWaystoneNames(true)
-					.flatMap(s -> s.stream().skip(new Random().nextInt(s.size() - 1)).findFirst());
-				if(overrideName.isPresent()) text = overrideName.get();
-			}
 			float scale = FONT_SIZE_VOXELS * FontToVoxelSize;
 			float MAX_WIDTH_FRAC = fontRenderer.width(text) * scale / (isLong ? MAXIMUM_TEXT_WIDTH_LONG : MAXIMUM_TEXT_WIDTH_SHORT);
 			scale /= Math.max(1, MAX_WIDTH_FRAC);

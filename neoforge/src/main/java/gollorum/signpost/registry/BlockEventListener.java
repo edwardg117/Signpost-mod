@@ -4,7 +4,6 @@ import gollorum.signpost.BlockRestrictions;
 import gollorum.signpost.PlayerHandle;
 import gollorum.signpost.blockpartdata.types.PostBlockPart;
 import gollorum.signpost.minecraft.block.tiles.PostTile;
-import gollorum.signpost.minecraft.block.tiles.WaystoneTile;
 import gollorum.signpost.networking.PacketHandler;
 import gollorum.signpost.security.WithCountRestriction;
 import gollorum.signpost.utils.IDelay;
@@ -79,10 +78,6 @@ public class BlockEventListener {
             BlockRestrictions.Type restrictionType = ((WithCountRestriction)block).getBlockRestrictionType();
             restrictionType.tryGetOwner.apply(tile).ifPresent(owner ->
                 BlockRestrictions.getInstance().incrementRemaining(restrictionType, owner));
-
-            if(event.getLevel() instanceof ServerLevel) {
-                WaystoneTile.onRemoved((ServerLevel) event.getLevel(), event.getPos());
-            }
         }
     }
 

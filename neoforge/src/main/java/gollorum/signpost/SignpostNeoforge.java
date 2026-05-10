@@ -9,14 +9,10 @@ import gollorum.signpost.networking.NeoForgePacketHandler;
 import gollorum.signpost.networking.PacketHandler;
 import gollorum.signpost.registry.*;
 import gollorum.signpost.utils.Delay;
-import gollorum.signpost.worldgen.Villages;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,7 +23,6 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -48,37 +43,21 @@ public class SignpostNeoforge {
 
         BlockRegistry.register(modBus);
         ItemRegistry.register(modBus);
-        RecipeRegistry.register(modBus);
         TileEntityRegistry.register(modBus);
         BlockEventListener.register(forgeBus);
         CreativeModeTabRegistry.register(modBus);
-        WaystoneDiscoveryEventListener.register(forgeBus);
 
         NeoForgePacketHandler.initialize(modBus);
-        PacketHandler.onInitializeDo(e -> {
-            PacketHandler.getInstance().register(new JoinServerEvent(), ResourceLocation.fromNamespaceAndPath(Signpost.MOD_ID, "join_server"));
-            return true;
-        });
 
         forgeBus.register(Delay.INSTANCE);
 
         Config.INSTANCE.register(modContainer);
-
-        LootProviderRegistry.register(modBus);
-        LootItemConditionRegistry.register(modBus);
-
-        MiscRegistry.register(modBus);
-
-        JigsawDeserializerRegistry.register(modBus);
     }
 
     private static class ModBusEvents {
 
         @SubscribeEvent
         public void setup(final FMLCommonSetupEvent event) {
-            WaystoneLibrary.registerNetworkPackets();
-//            if(ModList.get().isLoaded(Compat.AntiqueAtlasId))
-//                AntiqueAtlasAdapter.registerNetworkPacket();
         }
 
         @SubscribeEvent
@@ -109,21 +88,7 @@ public class SignpostNeoforge {
         @SubscribeEvent
         public void serverAboutToStart(ServerAboutToStartEvent e) {
             serverSetter.accept(e.getServer());
-            WaystoneLibrary.initialize();
             BlockRestrictions.initialize();
-            Villages.reset();
-//            VillageRegistry.register(e);
-            Villages.instance.initialize(e.getServer().registryAccess());
-            new WaystoneDiscoveryEventListener().initialize();
-        }
-
-        @SubscribeEvent
-        public void joinServer(PlayerEvent.PlayerLoggedInEvent e) {
-            if(!e.getEntity().level().isClientSide && Signpost.getServerInstance().isDedicatedServer())
-                PacketHandler.getInstance().sendToPlayer(
-                    (ServerPlayer) e.getEntity(),
-                    new JoinServerEvent.Package()
-                );
         }
 
         @SubscribeEvent
@@ -135,33 +100,9 @@ public class SignpostNeoforge {
         public void onWorldLoad(LevelEvent.Load event) {
             if (event.getLevel() instanceof ServerLevel world &&
                 ((ServerLevel) event.getLevel()).dimension().equals(Level.OVERWORLD)) {
-                if(!WaystoneLibrary.getInstance().hasStorageBeenSetup())
-                    WaystoneLibrary.getInstance().setupStorage(world);
                 if(!BlockRestrictions.getInstance().hasStorageBeenSetup())
                     BlockRestrictions.getInstance().setupStorage(world);
             }
-        }
-
-    }
-
-    private static final class JoinServerEvent implements PacketHandler.Event<JoinServerEvent.Package> {
-
-        public static final class Package {}
-
-        @Override
-        public Class<Package> getMessageClass() { return Package.class; }
-
-        @Override
-        public void encode(RegistryFriendlyByteBuf buffer, Package message) { }
-
-        @Override
-        public Package decode(RegistryFriendlyByteBuf buffer) { return new Package(); }
-
-        @Override
-        public void handle(
-            Package message, PacketHandler.Context context
-        ) {
-            WaystoneLibrary.initialize();
         }
 
     }

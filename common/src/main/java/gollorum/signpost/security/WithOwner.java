@@ -10,8 +10,4 @@ public interface WithOwner {
 		Optional<PlayerHandle> getSignpostOwner();
 	}
 
-	public interface OfWaystone extends WithOwner {
-		Optional<PlayerHandle> getWaystoneOwner();
-	}
-
 }

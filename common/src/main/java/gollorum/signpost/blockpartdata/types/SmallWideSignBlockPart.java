@@ -1,6 +1,5 @@
 package gollorum.signpost.blockpartdata.types;
 
-import gollorum.signpost.WaystoneHandle;
 import gollorum.signpost.blockpartdata.Overlay;
 import gollorum.signpost.minecraft.block.PostBlock;
 import gollorum.signpost.minecraft.utils.CoordinatesUtil;
@@ -61,14 +60,12 @@ public class SmallWideSignBlockPart extends SignBlockPart<SmallWideSignBlockPart
         Texture secondaryTexture,
         Optional<Overlay> overlay,
         int color,
-        Optional<WaystoneHandle> destination,
         ItemStack itemToDropOnBreak,
         PostBlock.ModelType modelType,
-        boolean isLocked,
-        boolean isMarkedForGeneration
+        boolean isLocked
     ) { this(
             new CoreData(angle, flip, mainTexture, secondaryTexture, overlay,
-                color, destination, modelType, itemToDropOnBreak, isLocked, isMarkedForGeneration),
+                color, modelType, itemToDropOnBreak, isLocked),
         text
     ); }
 
@@ -86,12 +83,6 @@ public class SmallWideSignBlockPart extends SignBlockPart<SmallWideSignBlockPart
         transformedBounds = new TransformedBox(LOCAL_BOUNDS).rotateAlong(Matrix4x4.Axis.Y, coreData.angleProvider.get());
         if(coreData.flip) transformedBounds = transformedBounds.scale(new Vector3(1, 1, -1));
     }
-
-//    private void notifyTextChanged(InteractionInfo info) {
-//        CompoundTag compound = new CompoundTag();
-//        compound.put("Text", NameProvider.Serializer.encode(text));
-//        info.mutationDistributor.accept(compound);
-//    }
 
     @Override
     public void readMutationUpdate(CompoundTag compound, BlockEntity tile, Player editingPlayer, HolderLookup.Provider provider) {

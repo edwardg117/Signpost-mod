@@ -1,7 +1,6 @@
 package gollorum.signpost.blockpartdata.types.renderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import gollorum.signpost.WaystoneLibrary;
 import gollorum.signpost.blockpartdata.Overlay;
 import gollorum.signpost.blockpartdata.types.SmallShortSignBlockPart;
 import gollorum.signpost.minecraft.rendering.ModelRegistry;
@@ -13,8 +12,6 @@ import net.minecraft.client.resources.model.BakedModel;
 import org.joml.AxisAngle4d;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-
-import java.util.Random;
 
 import static gollorum.signpost.minecraft.utils.CoordinatesUtil.FontToVoxelSize;
 import static gollorum.signpost.minecraft.utils.CoordinatesUtil.VoxelSize;
@@ -47,11 +44,6 @@ public class ShortSignRenderer extends SignRenderer<SmallShortSignBlockPart> {
 	private void renderText(boolean isFlipped, SmallShortSignBlockPart sign, PoseStack matrix, Font fontRenderer, MultiBufferSource buffer, int combinedLights) {
 		RenderingUtil.wrapInMatrixEntry(matrix, () -> {
 			var text = sign.getText().get();
-			if(sign.isMarkedForGeneration()) {
-				var overrideName = WaystoneLibrary.getInstance().getAllWaystoneNames(true)
-						.flatMap(s -> s.stream().skip(new Random().nextInt(s.size())).findFirst());
-				if(overrideName.isPresent()) text = overrideName.get();
-			}
 			matrix.mulPose(new Quaternionf(new AxisAngle4d(Math.PI, new Vector3f(0, 0, 1))));
 			float scale = FONT_SIZE_VOXELS * FontToVoxelSize;
 			float MAX_WIDTH_FRAC = fontRenderer.width(text) * scale / MAXIMUM_TEXT_WIDTH;

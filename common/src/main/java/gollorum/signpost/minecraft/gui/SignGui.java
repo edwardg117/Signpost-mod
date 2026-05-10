@@ -4,14 +4,10 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import gollorum.signpost.PlayerHandle;
 import gollorum.signpost.Signpost;
-import gollorum.signpost.WaystoneHandle;
-import gollorum.signpost.WaystoneLibrary;
 import gollorum.signpost.blockpartdata.Overlay;
 import gollorum.signpost.blockpartdata.types.*;
 import gollorum.signpost.minecraft.block.PostBlock;
 import gollorum.signpost.minecraft.block.tiles.PostTile;
-import gollorum.signpost.events.WaystoneRenamedEvent;
-import gollorum.signpost.events.WaystoneUpdatedEvent;
 import gollorum.signpost.minecraft.gui.utils.*;
 import gollorum.signpost.minecraft.gui.widgets.*;
 import gollorum.signpost.minecraft.rendering.FlippableModel;
@@ -24,11 +20,8 @@ import gollorum.signpost.utils.math.geometry.Vector3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
@@ -36,10 +29,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 public class SignGui extends ExtendedScreen {
 
@@ -48,7 +38,6 @@ public class SignGui extends ExtendedScreen {
     }
 
     private static final TextureSize typeSelectionButtonsTextureSize = TextureResource.signTypeSelection.size;
-    private static final TextureResource waystoneNameTexture = TextureResource.waystoneNameField;
     private static final TextureSize typeSelectionButtonsSize = new TextureSize(typeSelectionButtonsTextureSize.width * 2, typeSelectionButtonsTextureSize.height * 2);
     private static final int typeSelectionButtonsSpace = (int) (typeSelectionButtonsSize.width * 0.3f);
 
@@ -59,38 +48,14 @@ public class SignGui extends ExtendedScreen {
     private static final int centralAreaHeight = 110;
     private static final int centerGap = 15;
 
-    private static final float waystoneBoxScale = 2.5f;
     final int inputSignsScale = 5;
 
-    private ImageInputBox waystoneInputBox;
-    private DropDownSelection<WaystoneEntry> waystoneDropdown;
     private LockIconButton lockButton;
-    private DropDownSelection<AngleSelectionEntry> angleDropDown;
 
     private TextDisplay rotationLabel;
     private AngleInputBox rotationInputField;
 
     private final ItemStack itemToDropOnBreak;
-
-    private final Consumer<WaystoneUpdatedEvent> waystoneUpdateListener = event -> {
-        WaystoneEntry newEntry = new WaystoneEntry(event.name, event.name, event.handle, event.location.block.blockPos);
-        switch(event.getType()) {
-            case Added:
-                waystoneDropdown.addEntry(newEntry);
-                onWaystoneCountChanged();
-                break;
-            case Removed:
-                waystoneDropdown.removeEntry(newEntry);
-                onWaystoneCountChanged();
-                break;
-            case Renamed:
-                String oldName = ((WaystoneRenamedEvent)event).oldName;
-                WaystoneEntry oldEntry = new WaystoneEntry(oldName, oldName, event.handle, event.location.block.blockPos);
-                waystoneDropdown.removeEntry(oldEntry);
-                waystoneDropdown.addEntry(newEntry);
-                break;
-        }
-    };
 
     private static final TextureSize buttonsSize = new TextureSize(98, 20);
 
@@ -122,17 +87,10 @@ public class SignGui extends ExtendedScreen {
     private InputBox currentSignInputBox;
     private ColorInputBox colorInputBox;
 
-    private Optional<WaystoneEntry> lastWaystone = Optional.empty();
-
-    @Nullable
-    private AngleSelectionEntry waystoneRotationEntry;
-
     private Optional<Overlay> selectedOverlay;
     private final List<ModelButton> overlaySelectionButtons = new ArrayList<>();
 
     private boolean hasBeenInitialized = false;
-
-    private TextDisplay noWaystonesInfo;
 
     public static void display(PostTile tile, PostBlock.ModelType modelType, Vector3 localHitPos, ItemStack itemToDropOnBreak) {
         Minecraft.getInstance().setScreen(new SignGui(tile, modelType, localHitPos, itemToDropOnBreak));
@@ -169,14 +127,12 @@ public class SignGui extends ExtendedScreen {
     protected void init() {
         isClosed = false;
         SignType currentType;
-        String currentWaystone;
         NameProvider[] currentText;
         boolean isFlipped;
         int currentColor;
         Angle currentAngle;
         if(hasBeenInitialized) {
             currentType = selectedType;
-            currentWaystone = waystoneInputBox.getValue();
             currentText = switch (currentType) {
                 case Short -> new NameProvider[]{asNameProvider(shortSignInputBox.getValue())};
                 case Large -> largeSignInputBoxes.stream().map(InputBox::getValue).map(this::asNameProvider).toArray(NameProvider[]::new);
@@ -187,7 +143,6 @@ public class SignGui extends ExtendedScreen {
             currentColor = colorInputBox.getCurrentColor();
             currentAngle = rotationInputField.getCurrentAngle();
         } else {
-            currentWaystone = "";
             if(oldSign.isPresent()) {
                 if(oldSign.get() instanceof LargeSignBlockPart) {
                     currentType = SignType.Large;
@@ -308,87 +263,13 @@ public class SignGui extends ExtendedScreen {
         lockButton.setLocked(oldSign.map(SignBlockPart::isLocked).orElse(false));
         addRenderableWidget(lockButton);
 
-        Collection<WaystoneEntry> waystoneDropdownEntry = hasBeenInitialized
-            ? waystoneDropdown.getAllEntries()
-            : new HashSet<>();
-        waystoneDropdown = new DropDownSelection<>(font,
-            new Point(getCenterX() - centerGap, getCenterY() - centralAreaHeight / 2 + 4 * inputSignsScale),
-            Rect.XAlignment.Right,
-            Rect.YAlignment.Center,
-            (int)(waystoneNameTexture.size.width * waystoneBoxScale) + 3 + DropDownSelection.size.width,
-            100,
-            (int)((waystoneNameTexture.size.height * waystoneBoxScale) - DropDownSelection.size.height) / 2,
-            e -> {
-                addWidget(e);
-                hideStuffOccludedByWaystoneDropdown();
-            },
-            o -> {
-                removeWidget(o);
-                showStuffOccludedByWaystoneDropdown();
-            },
-            entry -> {
-                waystoneInputBox.setValue(entry.entryName);
-                waystoneDropdown.hideList();
-            },
-            false);
-        waystoneDropdown.setEntries(waystoneDropdownEntry);
-        Rect waystoneInputRect = new Rect(
-            new Point(waystoneDropdown.getX() - 10, waystoneDropdown.getY() + waystoneDropdown.getHeight() / 2),
-            new TextureSize((int)((waystoneNameTexture.size.width - 4) * waystoneBoxScale), (int)((waystoneNameTexture.size.height - 4) * waystoneBoxScale)),
+        // Rotation field — sits where the wayshrine destination input used to be.
+        Rect rotationInputBoxRect = new Rect(
+            new Point(getCenterX() - centerGap, getCenterY() - centralAreaHeight / 2 + 4 * inputSignsScale + 30),
+            new TextureSize(80, 20),
             Rect.XAlignment.Right, Rect.YAlignment.Center);
-        waystoneInputBox = new ImageInputBox(font,
-            waystoneInputRect,
-            new Rect(
-                new Point(-4, 0),
-                waystoneNameTexture.size.scale(waystoneBoxScale),
-                Rect.XAlignment.Center, Rect.YAlignment.Center),
-            Rect.XAlignment.Center, Rect.YAlignment.Center,
-            waystoneNameTexture,
-            true, 100);
-//        waystoneInputBox.setBlitOffset(100);
-        waystoneInputBox.setMaxLength(200);
-        waystoneInputBox.setResponder(this::onWaystoneSelected);
-        noWaystonesInfo = new TextDisplay(
-            Component.translatable(LangKeys.noWaystones),
-            waystoneDropdown.rect.max(),
-            Rect.XAlignment.Right, Rect.YAlignment.Bottom,
-            font
-        );
-
-        int rotationLabelStringWidth = font.width(I18n.get(LangKeys.rotationLabel));
-        int rotationLabelWidth = Math.min(rotationLabelStringWidth, waystoneInputBox.width() / 2);
-        Rect rotationInputBoxRect = waystoneInputRect.offset(
-            new Point(rotationLabelWidth + 10, waystoneInputRect.height + 20),
-            new Point(0, waystoneInputRect.height + 20));
         rotationInputField = new AngleInputBox(font, rotationInputBoxRect, 0);
         addRenderableWidget(rotationInputField);
-        angleDropDown = new DropDownSelection<>(
-            font,
-            new Point(getCenterX() - centerGap, rotationInputBoxRect.center().y),
-            Rect.XAlignment.Right,
-            Rect.YAlignment.Center,
-            (int)(waystoneNameTexture.size.width * waystoneBoxScale) + DropDownSelection.size.width,
-            75,
-            (int)((waystoneNameTexture.size.height * waystoneBoxScale) - DropDownSelection.size.height) / 2,
-            e -> {
-                addWidget(e);
-                for(AbstractWidget b : overlaySelectionButtons)
-                    removeWidget(b);
-            },
-            o -> {
-                removeWidget(o);
-                for(AbstractWidget b : overlaySelectionButtons)
-                    addRenderableWidget(b);
-            },
-            entry -> {
-                rotationInputField.setValue(entry.angleToString());
-                angleDropDown.hideList();
-            },
-            false
-        );
-        angleDropDown.setEntries(new HashSet<>());
-        angleDropDown.addEntry(angleEntryForPlayer());
-        addRenderableWidget(angleDropDown);
         rotationLabel = new TextDisplay(
             Component.translatable(LangKeys.rotationLabel),
             rotationInputBoxRect.at(Rect.XAlignment.Left, Rect.YAlignment.Center).add(-10, 0),
@@ -533,7 +414,6 @@ public class SignGui extends ExtendedScreen {
 
         switchTo(currentType);
         switchOverlay(selectedOverlay);
-        waystoneInputBox.setValue(currentWaystone);
         switch (currentType) {
             case Wide:
                 wideSignInputBox.setValue(currentText[0].get());
@@ -551,57 +431,20 @@ public class SignGui extends ExtendedScreen {
         colorInputBox.setSelectedColor(currentColor);
         rotationInputField.setSelectedAngle(Angle.fromDegrees(Math.round(currentAngle.degrees())));
 
-
-        if(hasBeenInitialized) {
-            onWaystoneCountChanged();
-        } else {
-            String unknownWaystone = Component.translatable(LangKeys.unknownWaystone)
-                .withStyle(style -> style.withColor(TextColor.fromRgb(Colors.darkGrey)))
-                .getString();
-            Optional<WaystoneEntry> oldWaystone = oldSign
-                .<WaystoneHandle>flatMap(SignBlockPart::getDestination)
-                .map(handle -> new WaystoneEntry(
-                    unknownWaystone,
-                    unknownWaystone,
-                    (WaystoneHandle) handle,
-                    tile.getBlockPos().offset(
-                        new Vector3(100, 0, 0).rotateY(oldSign.get().getAngle().get()).toBlockPos()
-                    )
-                ));
-            oldWaystone.ifPresent(text -> {
-                waystoneDropdown.addEntry(text);
-                waystoneInputBox.setResponder(x -> {});
-                waystoneInputBox.setValue(text.entryName);
-                waystoneInputBox.setResponder(this::onWaystoneSelected);
+        if(!hasBeenInitialized) {
+            // Default the rotation to "facing the player" when creating a new sign.
+            IDelay.onClientUntil(() -> minecraft() != null && minecraft().player != null, () -> {
+                if(!oldSign.isPresent() && rotationInputField.getCurrentAngle().equals(Angle.ZERO)) {
+                    Angle playerYaw = Angle.fromDegrees(-minecraft().player.getYRot()).normalized();
+                    Angle awayFromPlayer = playerYaw.add(Angle.fromRadians((float) Math.PI)).normalized();
+                    IDelay.onClientUntil(
+                        () -> widgetsToFlip.size() > 0,
+                        () -> rotationInputField.setSelectedAngle((widgetsToFlip.get(0).isFlipped() ? playerYaw : awayFromPlayer)),
+                        100,
+                        Optional.empty()
+                    );
+                }
             });
-            Consumer<Function<WaystoneHandle, Optional<Tuple<Tuple<String, String>, BlockPos>>>> setupFromSign = map -> {
-                oldWaystone.ifPresent(oldWs -> {
-                    Optional<Tuple<Tuple<String, String>, BlockPos>> name = map.apply(oldWs.handle);
-                    if (name.isPresent()) {
-                        oldWs.entryName = name.get()._1._1;
-                        oldWs.displayName = name.get()._1._2;
-                        oldWs.pos = name.get()._2;
-                        waystoneInputBox.setValue(oldWs.entryName);
-                    }
-                });
-                onWaystoneCountChanged();
-            };
-            WaystoneLibrary.getInstance().requestAllWaystones(n -> {
-                waystoneDropdown.addEntries(n.entrySet().stream().map(e -> new WaystoneEntry(
-                    e.getValue()._1,
-                    e.getValue()._1,
-                    e.getKey(),
-                    e.getValue()._2.block.blockPos
-                )).filter(e -> oldWaystone.map(oldE -> !e.handle.equals(oldE.handle)).orElse(true))
-                    .collect(Collectors.toList()));
-                setupFromSign.accept(id ->
-                    id instanceof WaystoneHandle.Vanilla
-                        ? Optional.ofNullable(n.get(id))
-                            .map(e -> Tuple.of(e._1, e._1, e._2.block.blockPos))
-                        : Optional.empty());
-            }, Optional.of(PlayerHandle.from(minecraft().player)), true);
-
-            WaystoneLibrary.getInstance().updateEventDispatcher.addListener(waystoneUpdateListener);
         }
 
         final int newSignItemSize = 16;
@@ -642,86 +485,12 @@ public class SignGui extends ExtendedScreen {
         currentSignInputBox.setFocused(true);
     }
 
-    private void onWaystoneCountChanged() {
-        if(waystoneDropdown.getAllEntries().isEmpty()){
-            if(!((ScreenAccessor)this).getRenderables().contains(noWaystonesInfo))
-                addRenderableOnly(noWaystonesInfo);
-            removeWidget(waystoneDropdown);
-            removeWidget(waystoneInputBox);
-
-        } else {
-            if(!((ScreenAccessor)this).getRenderables().contains(waystoneDropdown))
-                addRenderableWidget(waystoneDropdown);
-            if(!((ScreenAccessor)this).getRenderables().contains(waystoneInputBox))
-                addRenderableWidget(waystoneInputBox);
-            ((ScreenAccessor)this).getRenderables().remove(noWaystonesInfo);
-        }
-    }
-
     private void flip() {
-        AngleSelectionEntry playerAngleEntry = angleEntryForPlayer();
-        boolean shouldPointAtPlayer = Math.round(Math.abs(playerAngleEntry.angleGetter.get().degrees()
-            - rotationInputField.getCurrentAngle().degrees())) <= 1;
         widgetsToFlip.forEach(Flippable::flip);
-        if(shouldPointAtPlayer)
-            rotationInputField.setValue(playerAngleEntry.angleToString());
-    }
-
-    private void onWaystoneSelected(String waystoneName) {
-        boolean shouldOverrideRotation = isCurrentAnglePointingAtWaystone() || isCurrentAnglePointingAtPlayer();
-        if(waystoneRotationEntry != null) {
-            shouldOverrideRotation |= waystoneRotationEntry.angleGetter.get().isNearly(rotationInputField.getCurrentAngle(), Angle.fromDegrees(1));
-            angleDropDown.removeEntry(waystoneRotationEntry);
-        }
-        Optional<WaystoneEntry> validWaystone = asValidWaystone(waystoneName);
-        if(waystoneName.equals("") || validWaystone.isPresent()) {
-            waystoneInputBox.setTextColor(Colors.valid);
-            waystoneInputBox.setTextColorUneditable(Colors.validInactive);
-            waystoneDropdown.setFilter(name -> true);
-            if(currentSignInputBox != null
-                && lastWaystone.map(lw ->
-                    lw.displayName.equals(currentSignInputBox.getValue()))
-                        .orElse(currentSignInputBox.getValue().equals("")))
-                currentSignInputBox.setValue(validWaystone.map(e -> e.displayName).orElse(waystoneName));
-            if(!waystoneName.equals("")) {
-                waystoneRotationEntry = angleEntryForWaystone(validWaystone.get());
-                angleDropDown.addEntry(waystoneRotationEntry);
-                if(shouldOverrideRotation)
-                    rotationInputField.setSelectedAngle(waystoneRotationEntry.angleGetter.get());
-            }
-            lastWaystone = validWaystone;
-        } else {
-            waystoneInputBox.setTextColor(Colors.invalid);
-            waystoneInputBox.setTextColorUneditable(Colors.invalidInactive);
-            waystoneDropdown.setFilter(e -> e.entryName.toLowerCase().contains(waystoneName.toLowerCase()));
-            if(currentSignInputBox != null
-                && lastWaystone.map(lw ->
-                    lw.displayName.equals(currentSignInputBox.getValue()))
-                        .orElse(currentSignInputBox.getValue().equals("")))
-                currentSignInputBox.setValue("");
-        }
     }
 
     private int colorFrom(Optional<Tint> tint) {
         return tint.map(t -> t.getColorAt(minecraft.level, minecraft.player.blockPosition())).orElse(Colors.white);
-    }
-
-    private boolean isCurrentAnglePointingAtWaystone() {
-        return (!oldSign.isPresent() && (rotationInputField.getCurrentAngle().equals(Angle.ZERO))
-            || lastWaystone.map(lw -> rotationInputField.getCurrentAngle().isNearly(angleEntryForWaystone(lw).angleGetter.get(), Angle.fromDegrees(1)))
-                .orElse(false));
-    }
-
-    private boolean isCurrentAnglePointingAtPlayer() {
-        return rotationInputField.getCurrentAngle().isNearly(angleEntryForPlayer().angleGetter.get(), Angle.fromDegrees(1));
-    }
-
-    private Optional<WaystoneEntry> asValidWaystone(String name){
-        Optional<WaystoneEntry> ret = waystoneDropdown.getAllEntries().stream().filter(e -> e.entryName.equals(name))
-            .findFirst();
-        if(ret.isPresent()) return ret;
-        else return waystoneDropdown.getAllEntries().stream().filter(e -> e.displayName.equals(name))
-            .findFirst();
     }
 
     // Texture must include highlight below main
@@ -738,9 +507,6 @@ public class SignGui extends ExtendedScreen {
         return new SignpostImageButton(
             texture,
             rect,
-//            (int) (index * texture.size.width * scale), 0, (int) (texture.size.height * scale),
-//            texture.location,
-//            (int) (texture.fileSize.width * scale), (int) (texture.fileSize.height * scale),
             b -> onClick.run()
         );
     }
@@ -839,21 +605,6 @@ public class SignGui extends ExtendedScreen {
         widgetsToFlip.add(currentOverlay);
     }
 
-    private void hideStuffOccludedByWaystoneDropdown() {
-        ((ScreenAccessor)this).getRenderables().remove(rotationLabel);
-        removeWidget(rotationInputField);
-        angleDropDown.hideList();
-        removeWidget(angleDropDown);
-        for(Button b : overlaySelectionButtons) removeWidget(b);
-    }
-
-    private void showStuffOccludedByWaystoneDropdown() {
-        addRenderableOnly(rotationLabel);
-        addRenderableWidget(rotationInputField);
-        addRenderableWidget(angleDropDown);
-        for(Button b : overlaySelectionButtons) addRenderableWidget(b);
-    }
-
     private void switchSignInputBoxTo(InputBox box) {
         if(currentSignInputBox != null)
             box.setValue(currentSignInputBox.getValue());
@@ -882,7 +633,6 @@ public class SignGui extends ExtendedScreen {
     public void onClose() {
         super.onClose();
         isClosed = true;
-        WaystoneLibrary.getInstance().updateEventDispatcher.removeListener(waystoneUpdateListener);
     }
 
     private void removeSign() {
@@ -895,12 +645,12 @@ public class SignGui extends ExtendedScreen {
     }
 
     private void done() {
-        apply(asValidWaystone(waystoneInputBox.getValue()).map(w -> w.handle));
+        apply();
         minecraft().setScreen(null);
         isClosed = true;
     }
 
-    private void apply(Optional<WaystoneHandle> destinationId) {
+    private void apply() {
         PostTile.TilePartInfo tilePartInfo = oldTilePartInfo.orElseGet(() ->
             new PostTile.TilePartInfo(tile.getLevel().dimension().location(), tile.getBlockPos(), UUID.randomUUID()));
         var registries = tile.getLevel().registryAccess();
@@ -908,10 +658,7 @@ public class SignGui extends ExtendedScreen {
         boolean isLocked = lockButton.isLocked();
         var mainTex = oldSign.map(SignBlockPart::getMainTexture).orElse(modelType.mainTexture);
         var secondaryTex = oldSign.map(SignBlockPart::getSecondaryTexture).orElse(modelType.secondaryTexture);
-        AngleProvider angle = destinationId.flatMap(destination -> isCurrentAnglePointingAtWaystone()
-            ? Optional.<AngleProvider>of(new AngleProvider.WaystoneTarget(rotationInputField.getCurrentAngle()))
-            : Optional.empty()
-        ).orElseGet(() -> new AngleProvider.Literal(rotationInputField.getCurrentAngle()));
+        AngleProvider angle = new AngleProvider.Literal(rotationInputField.getCurrentAngle());
         switch (selectedType) {
             case Wide -> {
                 data = SmallWideSignBlockPart.METADATA.encode(
@@ -923,11 +670,9 @@ public class SignGui extends ExtendedScreen {
                         secondaryTex,
                         selectedOverlay,
                         colorInputBox.getCurrentColor(),
-                        destinationId,
                         itemToDropOnBreak,
                         modelType,
-                        isLocked,
-                        oldSign.map(SignBlockPart::isMarkedForGeneration).orElse(false)
+                        isLocked
                     ), registries
                 );
                 if (oldSign.isPresent()) {
@@ -954,11 +699,9 @@ public class SignGui extends ExtendedScreen {
                         secondaryTex,
                         selectedOverlay,
                         colorInputBox.getCurrentColor(),
-                        destinationId,
                         itemToDropOnBreak,
                         modelType,
-                        isLocked,
-                        oldSign.map(SignBlockPart::isMarkedForGeneration).orElse(false)
+                        isLocked
                     ), registries
                 );
                 if (oldSign.isPresent()) {
@@ -990,11 +733,9 @@ public class SignGui extends ExtendedScreen {
                         secondaryTex,
                         selectedOverlay,
                         colorInputBox.getCurrentColor(),
-                        destinationId,
                         itemToDropOnBreak,
                         modelType,
-                        isLocked,
-                        oldSign.map(SignBlockPart::isMarkedForGeneration).orElse(false)
+                        isLocked
                     ), registries
                 );
                 if (oldSign.isPresent()) {
@@ -1014,56 +755,8 @@ public class SignGui extends ExtendedScreen {
         }
     }
 
-    private AngleSelectionEntry angleEntryForWaystone(WaystoneEntry waystone) {
-        AtomicReference<Angle> angle = new AtomicReference<>(Angle.fromDegrees(404));
-        angle.set(SignBlockPart.pointingAt(tile.getBlockPos(), waystone.pos));
-        return new AngleSelectionEntry(LangKeys.rotationWaystone, angle::get);
-    }
-
-    private AngleSelectionEntry angleEntryForPlayer() {
-        AtomicReference<Angle> angleWhenFlipped = new AtomicReference<>(Angle.fromDegrees(404));
-        AtomicReference<Angle> angleWhenNotFlipped = new AtomicReference<>(Angle.fromDegrees(404));
-        IDelay.onClientUntil(() -> minecraft() != null && minecraft().player != null, () -> {
-            angleWhenFlipped.set(Angle.fromDegrees(-minecraft().player.getYRot()).normalized());
-            angleWhenNotFlipped.set(angleWhenFlipped.get().add(Angle.fromRadians((float) Math.PI)).normalized());
-
-            if(!oldSign.isPresent() && rotationInputField.getCurrentAngle().equals(Angle.ZERO)) {
-                IDelay.onClientUntil(
-                    () -> widgetsToFlip.size() > 0,
-                    () -> rotationInputField.setSelectedAngle((widgetsToFlip.get(0).isFlipped() ? angleWhenFlipped : angleWhenNotFlipped).get()),
-                    100,
-                    Optional.empty()
-                );
-            }
-        });
-        return new AngleSelectionEntry(LangKeys.rotationPlayer,
-            () -> (widgetsToFlip.get(0).isFlipped() ? angleWhenFlipped : angleWhenNotFlipped).get());
-    }
-
     private NameProvider asNameProvider(String name) {
-        return lastWaystone.map(lw -> lw.entryName.equals(name)).orElse(false)
-            ? new NameProvider.WaystoneTarget(name)
-            : new NameProvider.Literal(name);
-    }
-
-    private static class AngleSelectionEntry {
-
-        private final String langKey;
-        public final Supplier<Angle> angleGetter;
-
-        private AngleSelectionEntry(String langKey, Supplier<Angle> angleGetter) {
-            this.langKey = langKey;
-            this.angleGetter = angleGetter;
-        }
-
-        public String angleToString() {
-            return Math.round(angleGetter.get().degrees()) + AngleInputBox.degreeSign;
-        }
-
-        @Override
-        public String toString() {
-            return I18n.get(langKey, angleToString());
-        }
+        return new NameProvider.Literal(name);
     }
 
 }

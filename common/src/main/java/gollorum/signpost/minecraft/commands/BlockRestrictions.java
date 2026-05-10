@@ -21,20 +21,13 @@ public class BlockRestrictions {
 
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal(commandName)
-			.then(signposts())
-			.then(waystone());
+			.then(signposts());
 	}
 
 	private static ArgumentBuilder<CommandSourceStack, ?> signposts() {
 		return LiteralArgumentBuilder.<CommandSourceStack>literal("signposts")
 			.then(getter(gollorum.signpost.BlockRestrictions.Type.Signpost))
 			.then(setter(gollorum.signpost.BlockRestrictions.Type.Signpost));
-	}
-
-	private static ArgumentBuilder<CommandSourceStack, ?> waystone() {
-		return LiteralArgumentBuilder.<CommandSourceStack>literal("waystone")
-			.then(getter(gollorum.signpost.BlockRestrictions.Type.Waystone))
-			.then(setter(gollorum.signpost.BlockRestrictions.Type.Waystone));
 	}
 
 	private static ArgumentBuilder<CommandSourceStack, ?> getter(gollorum.signpost.BlockRestrictions.Type type) {

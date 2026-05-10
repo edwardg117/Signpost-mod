@@ -35,7 +35,6 @@ public abstract class BlockPartRenderer<T extends BlockPart<T>> {
         register(SmallWideSignBlockPart.class, new WideSignRenderer());
         register(SmallShortSignBlockPart.class, new ShortSignRenderer());
         register(LargeSignBlockPart.class, new LargeSignRenderer());
-        register(WaystoneBlockPart.class, new WaystoneRenderer());
     }
 
     public static <T extends BlockPart<T>> void renderDynamic(

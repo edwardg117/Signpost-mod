@@ -3,9 +3,6 @@
     "post_only": {
       "model": "signpost:block/post_only"
     },
-    "in_post_waystone": {
-      "model": "signpost:block/in_post_waystone"
-    },
     "large_sign": {
       "model": "signpost:block/large_sign"
     },

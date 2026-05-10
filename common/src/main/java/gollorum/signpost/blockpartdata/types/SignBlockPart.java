@@ -1,20 +1,16 @@
 package gollorum.signpost.blockpartdata.types;
 
-import gollorum.signpost.*;
 import gollorum.signpost.blockpartdata.Overlay;
-import gollorum.signpost.blockpartdata.types.renderers.BlockPartWaystoneUpdateListener;
 import gollorum.signpost.interactions.InteractionInfo;
 import gollorum.signpost.minecraft.block.PostBlock;
 import gollorum.signpost.minecraft.block.tiles.PostTile;
-import gollorum.signpost.events.WaystoneUpdatedEvent;
 import gollorum.signpost.minecraft.config.IConfig;
 import gollorum.signpost.minecraft.gui.PaintSignGui;
 import gollorum.signpost.minecraft.gui.RequestSignGui;
 import gollorum.signpost.minecraft.items.Brush;
-import gollorum.signpost.minecraft.items.GenerationWand;
-import gollorum.signpost.minecraft.utils.LangKeys;
-import gollorum.signpost.minecraft.utils.Texture;
 import gollorum.signpost.networking.PacketHandler;
+import net.minecraft.server.level.ServerPlayer;
+import gollorum.signpost.minecraft.utils.Texture;
 import gollorum.signpost.security.WithOwner;
 import gollorum.signpost.utils.*;
 import gollorum.signpost.utils.math.Angle;
@@ -28,10 +24,8 @@ import gollorum.signpost.utils.serialization.OptionalCompoundSerializer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -52,14 +46,9 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
         public Texture secondaryTexture;
         public Optional<Overlay> overlay;
         public int color;
-        public Optional<WaystoneHandle> destination;
         public PostBlock.ModelType modelType;
         public ItemStack itemToDropOnBreak;
         public boolean isLocked;
-
-        // If true, the sign will not be rendered unless the config option is active
-        // until a village waystone is found that it can point to.
-        public boolean isMarkedForGeneration;
 
         public CoreData(
             AngleProvider angleProvider,
@@ -68,11 +57,9 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
             Texture secondaryTexture,
             Optional<Overlay> overlay,
             int color,
-            Optional<WaystoneHandle> destination,
             PostBlock.ModelType modelType,
             ItemStack itemToDropOnBreak,
-            boolean isLocked,
-            boolean isMarkedForGeneration
+            boolean isLocked
         ) {
             this.angleProvider = angleProvider;
             this.flip = flip;
@@ -80,16 +67,14 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
             this.secondaryTexture = secondaryTexture;
             this.overlay = overlay;
             this.color = color;
-            this.destination = destination;
             this.modelType = modelType;
             this.itemToDropOnBreak = itemToDropOnBreak;
             this.isLocked = isLocked;
-            this.isMarkedForGeneration = isMarkedForGeneration;
         }
 
         public CoreData copy() {
             return new CoreData(
-                angleProvider, flip, mainTexture, secondaryTexture, overlay, color, destination, modelType, itemToDropOnBreak, isLocked, isMarkedForGeneration
+                angleProvider, flip, mainTexture, secondaryTexture, overlay, color, modelType, itemToDropOnBreak, isLocked
             );
         }
 
@@ -105,15 +90,9 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
                 compound.put("Overlay", Overlay.CompoundSerializer.optional().encode(coreData.overlay, provider));
                 compound.putInt("Color", coreData.color);
 
-                CompoundTag dest = new CompoundTag();
-                dest.putBoolean("IsPresent", coreData.destination.isPresent());
-                coreData.destination.ifPresent(d -> d.write(dest, provider));
-                compound.put("Destination", dest);
-
                 compound.put("ItemToDropOnBreak", ItemStackSerializer.Compound.encode(coreData.itemToDropOnBreak, provider));
                 compound.putString("ModelType", coreData.modelType.name);
                 compound.putBoolean("IsLocked", coreData.isLocked);
-                compound.putBoolean("IsMarkedForGeneration", coreData.isMarkedForGeneration);
             }
 
             @Override
@@ -124,21 +103,12 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
                     && compound.contains("TextureDark")
                     && compound.contains("Overlay")
                     && compound.contains("Color")
-                    && compound.contains("Destination")
                     && compound.contains("ItemToDropOnBreak")
-                    && compound.contains("IsLocked")
-                    && compound.contains("IsMarkedForGeneration");
+                    && compound.contains("IsLocked");
             }
 
             @Override
             public CoreData decode(CompoundTag compound, HolderLookup.Provider provider) {
-                CompoundTag dest = compound.getCompound("Destination");
-                Optional<WaystoneHandle> destination;
-                if(dest.getBoolean("IsPresent")){
-                    Optional<WaystoneHandle> d2 = WaystoneHandle.read(dest, provider);
-                    if(!d2.isPresent()) Signpost.LOGGER.error("Error deserializing waystone handle of unknown type: " + dest.getString("type"));
-                    destination = d2;
-                } else destination = Optional.empty();
                 return new CoreData(
                     AngleProvider.fetchFrom(compound.getCompound("Angle"), provider),
                     compound.getBoolean("Flip"),
@@ -146,13 +116,11 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
                     Texture.readFrom(compound.get("TextureDark"), provider),
                     Overlay.CompoundSerializer.optional().decode(compound.getCompound("Overlay"), provider),
                     compound.getInt("Color"),
-                    destination,
                     PostBlock.ModelType.getByName(compound.getString("ModelType"), true)
                         .orElseThrow(() -> new RuntimeException("Tried to load sign post model type " + compound.getString("ModelType") +
                             ", but it hasn't been registered. @Dev: You have to call Post.ModelType.register")),
                     ItemStackSerializer.Compound.decode(compound.getCompound("ItemToDropOnBreak"), provider),
-                   compound.getBoolean("IsLocked"),
-                   compound.getBoolean("IsMarkedForGeneration")
+                   compound.getBoolean("IsLocked")
                 );
             }
         }
@@ -164,7 +132,6 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
     }
 
     protected CoreData coreData;
-    public Optional<WaystoneHandle> getDestination() { return coreData.destination; }
 
     protected TransformedBox transformedBounds;
 
@@ -184,22 +151,7 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
     protected abstract NameProvider[] getNameProviders();
 
     @Override public void attachTo(PostTile tile) {
-        BlockPos myBlockPos = tile.getBlockPos();
-        BlockPartWaystoneUpdateListener.getInstance().addListener((Self)this,
-            (self, event) -> onWaystoneUpdated(myBlockPos, self, event));
-    }
-
-    private static void onWaystoneUpdated(BlockPos myBlockPos, SignBlockPart<?> self, WaystoneUpdatedEvent event) {
-        self.getDestination().ifPresent(handle -> {
-            if (handle.equals(event.handle)) {
-                if (self.getAngle() instanceof AngleProvider.WaystoneTarget)
-                    ((AngleProvider.WaystoneTarget) self.getAngle()).setCachedAngle(
-                        pointingAt(myBlockPos, event.location.block.blockPos));
-                for(NameProvider np : self.getNameProviders())
-                    if(np instanceof NameProvider.WaystoneTarget)
-                        ((NameProvider.WaystoneTarget)np).setCachedName(event.name);
-            }
-        });
+        // No-op: signs no longer subscribe to waystone update events.
     }
 
     public void setFlip(boolean flip) {
@@ -211,10 +163,6 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
 
     public void setColor(int color) {
         coreData.color = color;
-    }
-
-    public void setDestination(Optional<WaystoneHandle> destination) {
-        coreData.destination = destination;
     }
 
     public void setItemToDropOnBreak(ItemStack itemToDropOnBreak) {
@@ -234,8 +182,6 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
     public PostBlock.ModelType getModelType() { return coreData.modelType; }
 
     public boolean isLocked() { return coreData.isLocked; }
-
-    public boolean isMarkedForGeneration() { return coreData.isMarkedForGeneration; }
 
     public boolean hasThePermissionToEdit(WithOwner tile, @Nullable Player player) {
         return !(tile instanceof WithOwner.OfSignpost) || !coreData.isLocked || player == null
@@ -268,7 +214,7 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
 
     @Override
     public Intersectable<Ray, Float> getIntersection() {
-        return isMarkedForGeneration() && !IConfig.IServer.getInstance().worldGen().debugMode() ? new Intersectable.Not<>() : transformedBounds;
+        return transformedBounds;
     }
 
     @Override
@@ -277,50 +223,20 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
         if (!info.isRemote) {
             if(holdsAngleTool(info)) {
                 if(info.player.isCrouching()) {
+                    // Crouch + wrench: quick-flip (no GUI needed for this common operation).
                     setFlip(!isFlipped());
                     notifyFlipChanged(info);
-                } else {
-                    Vector3 diff = info.traceResult.ray.start.negated().add(0.5f, 0.5f, 0.5f).withY(0).normalized();
-                    Vector3 rayDir = info.traceResult.ray.dir.withY(0).normalized();
-                    Angle angleToPost = Angle.between(rayDir.x, rayDir.z, diff.x, diff.z).normalized();
-                    setAngle(new AngleProvider.Literal(coreData.angleProvider
-                        .get().add(Angle.fromDegrees(angleToPost.radians() < 0 ? 15 : -15))));
-                    notifyAngleChanged(info);
+                } else if(info.player instanceof ServerPlayer serverPlayer) {
+                    // Wrench right-click: open the SignGui to edit label, materials, rotation, etc.
+                    PacketHandler.getInstance().sendToPlayer(
+                        serverPlayer,
+                        new RequestSignGui.Package(info.getTilePartInfo())
+                    );
                 }
-            } else if(isGenerationWand(heldItem)) {
-                coreData.isMarkedForGeneration = !coreData.isMarkedForGeneration;
-                notifyMarkedForGenerationChanged(info);
-            } else if(!isBrush(heldItem))
-                tryTeleport((ServerPlayer) info.player, info.getTilePartInfo());
+            }
         } else if(isBrush(heldItem))
             paint(info);
         return InteractionResult.Accepted;
-    }
-
-    private void tryTeleport(ServerPlayer player, PostTile.TilePartInfo tilePartInfo) {
-        if(IConfig.IServer.getInstance().teleport().enableTeleport() && coreData.destination.isPresent() && (!(coreData.destination.get() instanceof WaystoneHandle.Vanilla) || WaystoneLibrary.getInstance().contains((WaystoneHandle.Vanilla) coreData.destination.get()))) {
-            WaystoneHandle dest = coreData.destination.get();
-            PacketHandler.getInstance().sendToPlayer(
-                player,
-                new Teleport.RequestGui.Package(
-                    Either.rightIfPresent(WaystoneLibrary.getInstance().getData(dest), () -> LangKeys.waystoneNotFound).mapRight(data -> {
-                        Optional<Component> cannotTeleportBecause = WaystoneHandleUtils.cannotTeleportToBecause(player, dest, data.name());
-                        int distance = (int) data.loc().spawn.distanceTo(Vector3.fromVec3d(player.position()));
-                        return new Teleport.RequestGui.Package.Info(
-                            IConfig.IServer.getInstance().teleport().maximumDistance(),
-                            distance,
-                            cannotTeleportBecause,
-                            data.name(),
-                            Teleport.getCost(player, Vector3.fromVec3d(player.position()), data.loc().spawn),
-                            Optional.of(data.handle())
-                        );
-                    }),
-                    Optional.of(tilePartInfo)
-                )
-            );
-        } else {
-            PacketHandler.getInstance().sendToPlayer(player, new RequestSignGui.Package(tilePartInfo));
-        }
     }
 
     private boolean holdsAngleTool(InteractionInfo info) {
@@ -332,12 +248,6 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
         if(itemStack == null || itemStack.getCount() < 1) return false;
         Item item = itemStack.getItem();
         return item instanceof Brush;
-    }
-
-    private static boolean isGenerationWand(ItemStack itemStack) {
-        if(itemStack == null || itemStack.getCount() < 1) return false;
-        Item item = itemStack.getItem();
-        return item instanceof GenerationWand;
     }
 
     private InteractionResult paint(InteractionInfo info) {
@@ -366,12 +276,6 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
         info.mutationDistributor.accept(compound);
     }
 
-    protected void notifyMarkedForGenerationChanged(InteractionInfo info) {
-        CompoundTag compound = new CompoundTag();
-        compound.putBoolean("IsMarkedForGeneration", coreData.isMarkedForGeneration);
-        info.mutationDistributor.accept(compound);
-    }
-
     @Override
     public void readMutationUpdate(CompoundTag compound, BlockEntity tile, @Nullable Player editingPlayer, HolderLookup.Provider provider) {
         if(compound.contains("CoreData")) compound = compound.getCompound("CoreData");
@@ -391,18 +295,6 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
 
         if(compound.contains("Flip")) setFlip(compound.getBoolean("Flip"));
         if(compound.contains("Color")) setColor(compound.getInt("Color"));
-        if(compound.contains("Destination")) {
-            CompoundTag dest = compound.getCompound("Destination");
-            Optional<WaystoneHandle> destination;
-            if(dest.getBoolean("IsPresent")){
-                Optional<WaystoneHandle> d2 = WaystoneHandle.read(dest, provider);
-                if (d2.isPresent()) {
-                    setDestination(d2);
-                } else {
-                    Signpost.LOGGER.error("Error deserializing waystone handle of unknown type: " + dest.getString("type"));
-                }
-            } else setDestination(Optional.empty());
-        }
         if(compound.contains("ItemToDropOnBreak")) {
             setItemToDropOnBreak(ItemStackSerializer.Compound.decode(compound.getCompound("ItemToDropOnBreak"), provider));
         }
@@ -419,8 +311,6 @@ public abstract class SignBlockPart<Self extends SignBlockPart<Self>> implements
                 || editingPlayer.hasPermissions(IConfig.IServer.getInstance().permissions().editLockedSignCommandPermissionLevel()))
                 coreData.isLocked = compound.getBoolean("IsLocked");
         }
-        if(compound.contains("IsMarkedForGeneration"))
-            coreData.isMarkedForGeneration = compound.getBoolean("IsMarkedForGeneration");
 
         tile.setChanged();
     }

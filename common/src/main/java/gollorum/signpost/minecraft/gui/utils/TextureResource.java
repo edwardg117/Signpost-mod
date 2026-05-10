@@ -11,16 +11,8 @@ public class TextureResource {
     public static final int shortOverlaySize = 32;
     public static final int largeOverlaySize = 32;
 
-    public static final TextureResource waystoneNameField = new TextureResource(
-        "textures/gui/base_gui.png", new TextureSize(50, 11)
-    );
-
     public static final TextureResource post = new TextureResource(
         "textures/gui/post.png", new TextureSize(4, 16)
-    );
-
-    public static final TextureResource expandContract = new TextureResource(
-        "textures/gui/expand_contract.png", new TextureSize(11, 11), new TextureSize(22, 22)
     );
 
     public static final TextureResource flipDirection = new TextureResource(
@@ -39,12 +31,6 @@ public class TextureResource {
         ResourceLocation.withDefaultNamespace("textures/gui/widgets.png"), new TextureSize(22, 22),
         new TextureSize(256, 256), new TextureSize(60, 23)
     );
-
-    public static final TextureResource edit = new TextureResource(
-        "textures/gui/edit.png", new TextureSize(15, 15), new TextureSize(15, 30)
-    );
-
-    public static final ResourceLocation waystoneTextureLocation = ResourceLocation.fromNamespaceAndPath(Signpost.MOD_ID, "texture/block/waystone");
 
     public final ResourceLocation location;
     public final TextureSize size;

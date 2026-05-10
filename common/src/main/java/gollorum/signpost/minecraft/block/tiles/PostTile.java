@@ -6,11 +6,9 @@ import gollorum.signpost.PlayerHandle;
 import gollorum.signpost.Signpost;
 import gollorum.signpost.blockpartdata.types.*;
 import gollorum.signpost.minecraft.block.PostBlock;
-import gollorum.signpost.minecraft.config.IConfig;
 import gollorum.signpost.minecraft.items.Wrench;
 import gollorum.signpost.minecraft.utils.SideUtils;
 import gollorum.signpost.minecraft.utils.TileEntityUtils;
-import gollorum.signpost.minecraft.worldgen.VillageSignpost;
 import gollorum.signpost.networking.PacketHandler;
 import gollorum.signpost.platform.Services;
 import gollorum.signpost.security.WithOwner;
@@ -53,7 +51,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class PostTile extends BlockEntity implements WithOwner.OfSignpost, WithOwner.OfWaystone, WaystoneContainer {
+public class PostTile extends BlockEntity implements WithOwner.OfSignpost {
 
     public static final String REGISTRY_NAME = "post";
 
@@ -83,7 +81,6 @@ public class PostTile extends BlockEntity implements WithOwner.OfSignpost, WithO
         partsMetadata.add(SmallWideSignBlockPart.METADATA);
         partsMetadata.add(SmallShortSignBlockPart.METADATA);
         partsMetadata.add(LargeSignBlockPart.METADATA);
-        partsMetadata.add(WaystoneBlockPart.METADATA);
     }
 
 	public static class TraceResult {
@@ -158,14 +155,6 @@ public class PostTile extends BlockEntity implements WithOwner.OfSignpost, WithO
         ).map(Shapes::create)
         .reduce((b1, b2) -> Shapes.join(b1, b2, BooleanOp.OR)).orElse(Shapes.empty());
     }
-
-//    @Override
-//    public AABB getRenderBoundingBox() {
-//        VoxelShape shape = getBounds();
-//        return shape.isEmpty()
-//            ? new AABB(getBlockPos())
-//            : shape.bounds().move(getBlockPos());
-//    }
 
     public Optional<TraceResult> trace(Entity player){
         Vec3 head = player.position();
@@ -267,24 +256,6 @@ public class PostTile extends BlockEntity implements WithOwner.OfSignpost, WithO
     }
 
     @Override
-    public void setLevel(Level level) {
-        super.setLevel(level);
-
-        if(!IConfig.IServer.getInstance().worldGen().debugMode() && level instanceof ServerLevel serverLevel) {
-            IDelay.forFrames(1, false, () -> {
-                boolean hasChanged = false;
-                for(var e : parts.entrySet().stream().sorted((e1, e2) -> Float.compare(e2.getValue().offset.y, e1.getValue().offset.y)).toList()) {
-                    if (e.getValue().blockPart instanceof SignBlockPart<?> sign
-                        && sign.isMarkedForGeneration()
-                        && VillageSignpost.populate(this, sign, e.getKey(), e.getValue().offset.y, serverLevel)
-                    ) hasChanged = true;
-                }
-                if(hasChanged) level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 2);
-            });
-        }
-    }
-
-    @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         CompoundTag ret = super.getUpdateTag(provider);
         writeSelf(ret, provider);
@@ -322,11 +293,6 @@ public class PostTile extends BlockEntity implements WithOwner.OfSignpost, WithO
     }
 
     public Optional<PlayerHandle> getSignpostOwner() { return owner; }
-
-    public Optional<PlayerHandle> getWaystoneOwner() {
-        return getParts().stream().filter(p -> p.blockPart instanceof WaystoneBlockPart).findFirst()
-            .flatMap(p -> ((WaystoneBlockPart)p.blockPart).getWaystoneOwner());
-    }
 
     public static boolean isAngleTool(Item item) {
         return item instanceof Wrench;

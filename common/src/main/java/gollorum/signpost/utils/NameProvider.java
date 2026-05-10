@@ -5,7 +5,6 @@ import gollorum.signpost.utils.serialization.CompoundSerializable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public interface NameProvider {
@@ -22,17 +21,6 @@ public interface NameProvider {
         public Literal(String name) { this.name = name; }
     }
 
-    public static final class WaystoneTarget implements NameProvider {
-
-        private String cachedName;
-        public void setCachedName(String name) { cachedName = name; }
-
-        @Override
-        public String get() { return cachedName; }
-
-        public WaystoneTarget(String cachedName) { this.cachedName = cachedName; }
-    }
-
     public static NameProvider fetchFrom(Tag tag, HolderLookup.Provider provider) {
         return tag instanceof CompoundTag && COMPOUND_SERIALIZER.isContainedIn((CompoundTag) tag)
             ? COMPOUND_SERIALIZER.decode((CompoundTag) tag, provider)
@@ -40,9 +28,11 @@ public interface NameProvider {
     }
 
     private static NameProvider from(String type, String name) {
+        // Older worlds may have signs serialized with a "waystone" name-provider type;
+        // since waystone targeting is no longer supported, fall back to a literal label
+        // so existing signs keep their cached display string.
         return switch (type) {
-            case "literal" -> new Literal(name);
-            case "waystone" -> new WaystoneTarget(name);
+            case "literal", "waystone" -> new Literal(name);
             default -> throw new RuntimeException("Invalid name provider type " + type);
         };
     }
@@ -52,7 +42,7 @@ public interface NameProvider {
         @Override
         public void encode(CompoundTag compound, NameProvider nameProvider, HolderLookup.Provider provider) {
             compound.putString("name", nameProvider.get());
-            compound.putString("type", nameProvider instanceof Literal ? "literal" : "waystone");
+            compound.putString("type", "literal");
         }
 
         @Override
@@ -72,7 +62,7 @@ public interface NameProvider {
 
         @Override
         public void encode(RegistryFriendlyByteBuf buffer, NameProvider nameProvider) {
-            buffer.writeUtf(nameProvider instanceof Literal ? "literal" : "waystone");
+            buffer.writeUtf("literal");
             buffer.writeUtf(nameProvider.get());
         }
 

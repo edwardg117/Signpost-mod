@@ -1,6 +1,5 @@
 package gollorum.signpost.blockpartdata.types;
 
-import gollorum.signpost.WaystoneHandle;
 import gollorum.signpost.blockpartdata.Overlay;
 import gollorum.signpost.interactions.InteractionInfo;
 import gollorum.signpost.minecraft.block.PostBlock;
@@ -68,14 +67,12 @@ public class LargeSignBlockPart extends SignBlockPart<LargeSignBlockPart> {
         Texture secondaryTexture,
         Optional<Overlay> overlay,
         int color,
-        Optional<WaystoneHandle> destination,
         ItemStack itemToDropOnBreak,
         PostBlock.ModelType modelType,
-        boolean isLocked,
-        boolean isMarkedForGeneration
+        boolean isLocked
     ) { this(
         new CoreData(angle, flip, mainTexture, secondaryTexture, overlay,
-            color, destination, modelType, itemToDropOnBreak, isLocked, isMarkedForGeneration),
+            color, modelType, itemToDropOnBreak, isLocked),
         text
     ); }
 

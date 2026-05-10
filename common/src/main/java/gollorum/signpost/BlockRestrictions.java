@@ -35,14 +35,6 @@ import java.util.stream.Collectors;
 public class BlockRestrictions {
 
 	public enum Type {
-		Waystone(
-			() -> IConfig.IServer.getInstance().permissions().defaultMaxWaystonesPerPlayer(),
-			(e, i) -> e.waystonesLeft = i,
-			e -> e.waystonesLeft,
-			LangKeys.noMoreWaystones, LangKeys.waystonesLeft, LangKeys.unlimitedWaystones,
-			LangKeys.waystonesLeftOther, LangKeys.unlimitedWaystonesOther,
-			o -> o instanceof WithOwner.OfWaystone ? ((WithOwner.OfWaystone)o).getWaystoneOwner() : Optional.empty()
-		),
 		Signpost(
 			() -> IConfig.IServer.getInstance().permissions().defaultMaxSignpostsPerPlayer(),
 			(e, i) -> e.signpostsLeft = i,
@@ -111,17 +103,14 @@ public class BlockRestrictions {
 	private BlockRestrictions() {}
 
 	private static class Entry {
-		public int waystonesLeft;
 		public int signpostsLeft;
-		public Entry(int waystonesLeft, int signpostsLeft) {
-			this.waystonesLeft = waystonesLeft;
+		public Entry(int signpostsLeft) {
 			this.signpostsLeft = signpostsLeft;
 		}
 		public static Entry forNewUser(PlayerHandle player) {
 			return player.equals(PlayerHandle.Invalid)
-				? new Entry(-1, -1)
+				? new Entry(-1)
 				: new Entry(
-					IConfig.IServer.getInstance().permissions().defaultMaxWaystonesPerPlayer(),
 					IConfig.IServer.getInstance().permissions().defaultMaxSignpostsPerPlayer()
 				);
 		}
@@ -155,10 +144,6 @@ public class BlockRestrictions {
 				oldCount = entry.signpostsLeft;
 				newCount = entry.signpostsLeft = count.apply(oldCount);
 				break;
-			case Waystone:
-				oldCount = entry.waystonesLeft;
-				newCount = entry.waystonesLeft = count.apply(oldCount);
-				break;
 			default: throw new IllegalArgumentException();
 		}
 		if(oldCount != newCount) {
@@ -175,7 +160,7 @@ public class BlockRestrictions {
 			type.setCount.accept(entry, prevCount + 1);
 			PacketHandler.getInstance().sendToPlayer(
 				(ServerPlayer) player.asEntity(),
-				new NotifyCountChanged(type.remainingLangKey, prevCount + 1, type == Type.Waystone)
+				new NotifyCountChanged(type.remainingLangKey, prevCount + 1)
 			);
 		}
 	}
@@ -188,7 +173,7 @@ public class BlockRestrictions {
 			type.setCount.accept(entry, prevCount - 1);
 			PacketHandler.getInstance().sendToPlayer(
 				(ServerPlayer) player.asEntity(),
-				new NotifyCountChanged(type.remainingLangKey, prevCount - 1, type == Type.Waystone)
+				new NotifyCountChanged(type.remainingLangKey, prevCount - 1)
 			);
 			return true;
 		} else {
@@ -202,7 +187,6 @@ public class BlockRestrictions {
 		if(player.equals(PlayerHandle.Invalid)) return -1;
 		Entry entry = getEntry(player);
 		return switch (type) {
-			case Waystone -> entry.waystonesLeft;
 			case Signpost -> entry.signpostsLeft;
 		};
 	}
@@ -217,7 +201,6 @@ public class BlockRestrictions {
 		list.addAll(values.entrySet().stream().map(e -> {
 			CompoundTag elementComp = new CompoundTag();
 			PlayerHandle.CompoundSerializer.encode(elementComp, e.getKey(), provider);
-			elementComp.putInt("remaining_waystones", e.getValue().waystonesLeft);
 			elementComp.putInt("remaining_signposts", e.getValue().signpostsLeft);
 			return elementComp;
 		}).collect(Collectors.toSet()));
@@ -233,7 +216,7 @@ public class BlockRestrictions {
 			values.putAll(list.stream().map(i -> {
 				CompoundTag elementCompound = (CompoundTag) i;
 				return Tuple.of(PlayerHandle.CompoundSerializer.decode(elementCompound, provider),
-					new Entry(elementCompound.getInt("remaining_waystones"), elementCompound.getInt("remaining_signposts")));
+					new Entry(elementCompound.getInt("remaining_signposts")));
 			}).collect(Tuple.mapCollector()));
 		}
 	}
@@ -244,11 +227,10 @@ public class BlockRestrictions {
 			super();
 		}
 
-		public NotifyCountChanged(String langKey, Integer count, boolean isWaystoneNotification) {
+		public NotifyCountChanged(String langKey, Integer count) {
 			super(null);
 			this.langKey = langKey;
 			this.count = count;
-			IsWaystoneNotification = isWaystoneNotification;
 		}
 
 		@SerializedWith(serializer = StringSerializer.Buffer.class)
@@ -257,9 +239,6 @@ public class BlockRestrictions {
 		@SerializedWith(serializer = IntSerializer.class)
 		private Integer count;
 
-		@SerializedWith(serializer = BooleanSerializer.class)
-		private Boolean IsWaystoneNotification;
-
 		@Override
 		public Class<NotifyCountChanged> getMessageClass() {
 			return NotifyCountChanged.class;
@@ -267,10 +246,8 @@ public class BlockRestrictions {
 
         @Override
         public void handle(NotifyCountChanged message, PacketHandler.Context.Client context) {
-            if((message.IsWaystoneNotification
-                ? IConfig.IClient.getInstance().enableWaystoneLimitNotifications()
-                : IConfig.IClient.getInstance().enableSignpostLimitNotifications()
-            )) ClientFrameworkAdapter.showStatusMessage(Component.translatable(message.langKey, message.count), true);
+            if(IConfig.IClient.getInstance().enableSignpostLimitNotifications())
+                ClientFrameworkAdapter.showStatusMessage(Component.translatable(message.langKey, message.count), true);
         }
 	}
 

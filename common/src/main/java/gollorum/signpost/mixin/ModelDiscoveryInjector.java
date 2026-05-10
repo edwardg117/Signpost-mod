@@ -1,7 +1,6 @@
 package gollorum.signpost.mixin;
 
 import gollorum.signpost.minecraft.gui.PostModelResources;
-import gollorum.signpost.minecraft.gui.WaystoneModelResources;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +15,6 @@ public abstract class ModelDiscoveryInjector {
 
      @Inject(method = "<init>", at = @At("RETURN"))
      public void injectPostModelResources(CallbackInfo ci) {
-         getBlockModel_invoke(WaystoneModelResources.inPostLocation);
          for(var loc : PostModelResources.all) getBlockModel_invoke(loc);
      }
 
