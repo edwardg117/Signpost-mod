@@ -3,12 +3,14 @@ package gollorum.signpost;
 
 import gollorum.signpost.config.Config;
 import gollorum.signpost.minecraft.block.tiles.PostTile;
+import gollorum.signpost.minecraft.rendering.PostItemRenderer;
 import gollorum.signpost.minecraft.rendering.PostRenderer;
 import gollorum.signpost.networking.NeoForgePacketHandler;
 import gollorum.signpost.networking.PacketHandler;
 import gollorum.signpost.registry.*;
 import gollorum.signpost.utils.Delay;
 import gollorum.signpost.worldgen.Villages;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -22,6 +24,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -80,6 +84,22 @@ public class SignpostNeoforge {
         @SubscribeEvent
         public void doClientStuff(final FMLClientSetupEvent event) {
             BlockEntityRenderers.register(PostTile.getBlockEntityType(), PostRenderer::new);
+        }
+
+        @SubscribeEvent
+        public void onRegisterClientExtensions(final RegisterClientExtensionsEvent event) {
+            // NeoForge 21.1 replaced Item.initializeClient(...) with this event for registering
+            // IClientItemExtensions per item. Wires PostItemRenderer (a BlockEntityWithoutLevelRenderer)
+            // as the inventory icon renderer for every post variant.
+            IClientItemExtensions postExtensions = new IClientItemExtensions() {
+                @Override
+                public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    return PostItemRenderer.getInstance();
+                }
+            };
+            for (var deferredItem : ItemRegistry.POSTS_ITEMS) {
+                event.registerItem(postExtensions, deferredItem.get());
+            }
         }
 
     }

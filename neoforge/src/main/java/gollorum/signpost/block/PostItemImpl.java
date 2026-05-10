@@ -2,25 +2,14 @@ package gollorum.signpost.block;
 
 import gollorum.signpost.minecraft.block.PostBlock;
 import gollorum.signpost.minecraft.items.PostItem;
-import gollorum.signpost.minecraft.rendering.PostItemRenderer;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-
-import java.util.function.Consumer;
 
 public class PostItemImpl extends PostItem {
     public PostItemImpl(PostBlock block, Properties properties) {
         super(block, properties);
     }
 
-
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return PostItemRenderer.getInstance();
-            }
-        });
-    }
+    // The custom inventory-icon renderer (PostItemRenderer) is wired up via NeoForge 21.1's
+    // RegisterClientExtensionsEvent in SignpostNeoforge.ModBusEvents.onRegisterClientExtensions.
+    // The deprecated Item.initializeClient(Consumer<IClientItemExtensions>) override has been
+    // removed because NF 21.1 doesn't reliably call it.
 }
