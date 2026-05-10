@@ -78,6 +78,7 @@ These jars are gitignored (third-party redistribution concerns). If you want to 
 
 - Original mod: [**Gollorum**](https://modrinth.com/mod/signpost) ([source](https://github.com/Gollorum/Signpost))
 - This fork: edwardg
+- The downport, refactor, and Via Romana integration were done with [Claude Code](https://www.anthropic.com/claude-code) (Anthropic) under direction. Co-author lines on most commits reflect this.
 
 ## License
 
