@@ -34,9 +34,10 @@ The sign-edit GUI's destination-picker dropdown is replaced with a **free-text l
 Via Romana doesn't auto-detect arbitrary "sign-like" blocks — its sign-edit-screen mixin is hardcoded to specific Screen classes (vanilla `AbstractSignEditScreen`, Via Romana's `WarpBlockScreen`, Supplementaries' `SignPostScreen`). To work around this, the integration in this fork is custom-coded:
 
 - Sign post blocks are added to Via Romana's `via_romana:warp_block` block tag, so server-side validation accepts them as path-eligible.
-- Bare-hand right-click on a post block triggers `ViaRomanaCompat` (in the `neoforge` subproject) which replicates the state-determination logic from Via Romana's `SignEditHelper.createLinkButton` and opens the appropriate `LinkSignScreen` directly.
+- Bare-hand right-click on a post block triggers `ViaRomanaCompat` (in the `neoforge` subproject). On the client, it calls `ViaRomanaLinkScreen`, which replicates the state-determination logic from Via Romana's `SignEditHelper.createLinkButton` and opens the appropriate `LinkSignScreen` directly.
 - The integration class is only loaded when `ModList.isLoaded("via_romana")` is true at mod-construction time, so it adds no runtime cost when Via Romana is absent.
-- If Via Romana refactors any of the referenced classes (notably `LinkSignScreen` ctor, `LinkHandler.LinkData` ctor, `ClientPathData.getNearestNode` signature, or the `Node.LinkType`/`Node.Icon` enum constants), `ViaRomanaCompat.java` will need updating. A `try { ... } catch (LinkageError | RuntimeException)` wrapper around the integration logs a warning and falls back to the post's default behavior so the game won't crash.
+- `ViaRomanaCompat` is loaded on dedicated servers as well, so it must not use any client class. Everything that does belongs in `ViaRomanaLinkScreen`.
+- If Via Romana refactors any of the referenced classes (notably `LinkSignScreen` ctor, `LinkHandler.LinkData` ctor, `ClientPathData.getNearestNode` signature, or the `Node.LinkType`/`Node.Icon` enum constants), `ViaRomanaLinkScreen.java` will need updating. A `try { ... } catch (LinkageError | RuntimeException)` wrapper around the integration logs a warning and falls back to the post's default behavior so the game won't crash.
 
 The vanilla `minecraft:signs` and `c:signs` block + item tags also list every post variant — these don't help with Via Romana itself but may be useful for other mods that detect sign blocks via the conventional tag.
 
@@ -67,12 +68,12 @@ Jar appears at `neoforge/build/libs/`. Java 21 required (set `JAVA_HOME` to a Te
 
 ### Optional: Via Romana compileOnly deps
 
-The Via Romana integration code in `neoforge/src/main/java/gollorum/signpost/compat/ViaRomanaCompat.java` references classes from `via_romana` and `data_anchor` (Via Romana's networking library). These are declared as `compileOnly` dependencies in `neoforge/build.gradle`, sourced from local jars in `neoforge/libs/`:
+The Via Romana integration code in `neoforge/src/main/java/gollorum/signpost/compat/ViaRomanaLinkScreen.java` references classes from `via_romana` and `data_anchor` (Via Romana's networking library). These are declared as `compileOnly` dependencies in `neoforge/build.gradle`, sourced from local jars in `neoforge/libs/`:
 
 - `neoforge/libs/via_romana.jar`
 - `neoforge/libs/data_anchor.jar`
 
-These jars are gitignored (third-party redistribution concerns). If you want to build the mod fresh from a clone, drop matching versions of those jars (download from Modrinth / their GitHub releases) into `neoforge/libs/` first. If the jars are absent the gradle dep is silently skipped — the build will then fail at compile because `ViaRomanaCompat` won't resolve its imports. In that case, either supply the jars or comment out the `ViaRomanaCompat` class.
+These jars are gitignored (third-party redistribution concerns). If you want to build the mod fresh from a clone, drop matching versions of those jars (download from Modrinth / their GitHub releases) into `neoforge/libs/` first. If the jars are absent the gradle dep is silently skipped — the build will then fail at compile because `ViaRomanaLinkScreen` won't resolve its imports. In that case, either supply the jars or remove that class and the call to it in `ViaRomanaCompat`.
 
 ## Credits
 
